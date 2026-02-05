@@ -55,13 +55,30 @@ public class TreeTable extends JComponent {
 
         table.setShowGrid(true);
 
+        table.getSelectionModel().addListSelectionListener(e -> {
+            if (e.getValueIsAdjusting()) {
+                return;
+            }
+            int selectedRow = table.getSelectedRow();
+            if (selectedRow >= 0) {
+                TreePath path = model.getPathForRow(selectedRow);
+                if (path != null) {
+                    // Update path label
+                    labelPath.setText(
+                        Arrays.stream(path.getPath())
+                            .map(Object::toString)
+                            .collect(Collectors.joining(" > ")));
+                }
+            }
+        });
+
         // Add mouse listener to handle expand/collapse
         table.addMouseListener(new MouseAdapter() {
             private int lastRowClicked = -1;
             private long lastClickTime;
             private static int DOUBLE_CLICK_MS;
 
-            {
+            static {
                 try {
                     // Multi-click interval from the OS
                     Integer interval =
@@ -86,13 +103,6 @@ public class TreeTable extends JComponent {
                     return;
                 }
                 int col = table.columnAtPoint(e.getPoint());
-                TreePath path = model.getPathForRow(row);
-
-                if (path != null) {
-                    // Update path label
-                    SwingUtilities.invokeLater(() -> labelPath.setText(
-                        Arrays.stream(path.getPath()).map(Object::toString).collect(Collectors.joining(" > "))));
-                }
 
                 if (col != 0) {
                     lastRowClicked = -1;
@@ -109,6 +119,7 @@ public class TreeTable extends JComponent {
                 lastClickTime = 0;
                 lastRowClicked = -1;
 
+                TreePath path = model.getPathForRow(row);
                 if (path != null) {
                     JTree tree = model.getTree();
                     DefaultMutableTreeNode node = (DefaultMutableTreeNode) path.getLastPathComponent(); // selected node

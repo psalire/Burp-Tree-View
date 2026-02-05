@@ -2,12 +2,14 @@ package com.bureauveritas.view;
 
 import burp.api.montoya.http.message.HttpRequestResponse;
 import com.bureauveritas.BurpApi;
+import com.bureauveritas.control.SearchMethod;
 import com.intellij.uiDesigner.core.GridConstraints;
 import com.intellij.uiDesigner.core.GridLayoutManager;
-import com.intellij.uiDesigner.core.Spacer;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 
 public class TreeViewUI {
     private JPanel panelRoot;
@@ -17,7 +19,7 @@ public class TreeViewUI {
     private JButton buttonExpandAll;
     private JButton buttonCollapseAll;
     private JButton buttonGo;
-    private JComboBox comboBoxSearchType;
+    private JComboBox<SearchMethod> comboBoxSearchType;
 
     public void setHttpRequestResponse(HttpRequestResponse requestResponse) {
 
@@ -25,6 +27,21 @@ public class TreeViewUI {
 
     public TreeViewUI() {
         $$$setupUI$$$();
+
+        comboBoxSearchType.addItem(SearchMethod.REGEX);
+        comboBoxSearchType.addItem(SearchMethod.JQ);
+        comboBoxSearchType.addItem(SearchMethod.JMESPATH);
+
+        // Handle enter press
+        textFieldSearch.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if  (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                    buttonGo.doClick();
+                }
+            }
+        });
+
         BurpApi.getInstance().userInterface().applyThemeToComponent(panelRoot);
     }
 

@@ -28,7 +28,6 @@ public class TreeTableModel extends AbstractTableModel {
                 updateVisiblePaths();
                 fireTableDataChanged();
             }
-
             @Override
             public void treeCollapsed(TreeExpansionEvent event) {
                 updateVisiblePaths();
@@ -73,7 +72,7 @@ public class TreeTableModel extends AbstractTableModel {
             return null;
         }
 
-        DefaultMutableTreeNode node = (DefaultMutableTreeNode) path.getLastPathComponent();
+        DefaultMutableTreeNode node = (DefaultMutableTreeNode) path.getLastPathComponent(); // selected node
 
         if (column == 0) {
             return node.getUserObject();
