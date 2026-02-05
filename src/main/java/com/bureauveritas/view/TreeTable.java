@@ -57,10 +57,22 @@ public class TreeTable extends JComponent {
 
         // Add mouse listener to handle expand/collapse
         table.addMouseListener(new MouseAdapter() {
-            private int lastRowClicked;
+            private int lastRowClicked = -1;
             private long lastClickTime;
-            private static final int DOUBLE_CLICK_MS =
-                (Integer) Toolkit.getDefaultToolkit().getDesktopProperty("awt.multiClickInterval");
+            private static int DOUBLE_CLICK_MS;
+
+            {
+                try {
+                    // Multi-click interval from the OS
+                    Integer interval =
+                        (Integer) Toolkit.getDefaultToolkit().getDesktopProperty("awt.multiClickInterval");
+                    DOUBLE_CLICK_MS = interval != null ? interval : 450;
+                }
+                catch (Exception e) {
+                    BurpApi.getInstance().logging().logToError(e);
+                    DOUBLE_CLICK_MS = 450;
+                }
+            }
 
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -77,6 +89,7 @@ public class TreeTable extends JComponent {
                 TreePath path = model.getPathForRow(row);
 
                 if (path != null) {
+                    // Update path label
                     SwingUtilities.invokeLater(() -> labelPath.setText(
                         Arrays.stream(path.getPath()).map(Object::toString).collect(Collectors.joining(" > "))));
                 }

@@ -9,11 +9,11 @@ import com.bureauveritas.view.TreeViewUI;
 
 import java.awt.*;
 
-public class TreeViewRequestController implements ExtensionProvidedHttpRequestEditor {
+public class TreeViewRequestProvider implements ExtensionProvidedHttpRequestEditor {
     private final TreeViewUI treeViewUI = new TreeViewUI();
     private Component uiRootComponent;
 
-    public TreeViewRequestController(EditorCreationContext creationContext) {
+    public TreeViewRequestProvider(EditorCreationContext creationContext) {
     }
 
     @Override
