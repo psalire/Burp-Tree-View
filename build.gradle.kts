@@ -1,0 +1,29 @@
+plugins {
+    id("java")
+    id("com.gradleup.shadow") version "9.3.1"
+}
+
+group = "com.bureauveritas"
+version = "1.0"
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation("net.portswigger.burp.extensions:montoya-api:2025.12")
+    implementation("com.intellij:forms_rt:7.0.3")
+
+    compileOnly("org.projectlombok:lombok:1.18.42")
+    annotationProcessor("org.projectlombok:lombok:1.18.42")
+
+    testImplementation(platform("org.junit:junit-bom:5.11.3"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks {
+    test {
+        useJUnitPlatform()
+    }
+}
