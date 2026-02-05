@@ -1,5 +1,7 @@
 package com.bureauveritas.view;
 
+import com.bureauveritas.BurpApi;
+import com.bureauveritas.model.TreeTableModel;
 import lombok.Getter;
 
 import javax.swing.*;
@@ -10,12 +12,24 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.*;
+import java.util.stream.Collectors;
 
+/**
+ * JTable with a JTree in the first column, value in the second column
+ * (Table model => TreeTableModel; Cell renderer => TreeTableCellRenderer)
+ * 1. JTable uses TreeTableModel, which maintains the data of a JTree
+ * 2. The JTree listens for double-clicks to expand/collapse
+ * 3. The JTree notifies JTable of data change with fireTableDataChanged()
+ * 4. TreeTableCellRenderer renders the cells using TreeTableModel
+ */
 public class TreeTable extends JComponent {
     @Getter
     private final JTable table;
+    private final JLabel labelPath;
 
-    public TreeTable() {
+    public TreeTable(JLabel label) {
+        labelPath = label;
+
         // Create tree model
         DefaultMutableTreeNode root = new DefaultMutableTreeNode("Root");
         DefaultMutableTreeNode child1 = new DefaultMutableTreeNode("Child 1");
@@ -29,128 +43,81 @@ public class TreeTable extends JComponent {
         root.add(child2);
 
         // Create tree table
-        TreeTableModel model = new TreeTableModel(root);
+        TreeTableModel model = new TreeTableModel(new JTree(root));
         table = new JTable(model);
 
-        // Set tree renderer and editor for first column
-        table.getColumnModel().getColumn(0).setCellRenderer(new TreeTableCellRenderer(model));
+        // Set tree renderer for first column
+        table.getColumnModel()
+            .getColumn(0)
+            .setCellRenderer(new TreeTableCellRenderer(model));
         // Disable cell editing
         table.setDefaultEditor(Object.class, null);
 
+        table.setShowGrid(true);
+
         // Add mouse listener to handle expand/collapse
         table.addMouseListener(new MouseAdapter() {
+            private int lastRowClicked;
+            private long lastClickTime;
+            private static final int DOUBLE_CLICK_MS =
+                (Integer) Toolkit.getDefaultToolkit().getDesktopProperty("awt.multiClickInterval");
+
             @Override
-            public void mousePressed(MouseEvent e) {
-                if (table.columnAtPoint(e.getPoint()) != 0) {
+            public void mouseClicked(MouseEvent e) {
+                if (!SwingUtilities.isLeftMouseButton(e)) {
                     return;
                 }
+
                 int row = table.rowAtPoint(e.getPoint());
+                if (row < 0) {
+                    lastRowClicked = row;
+                    return;
+                }
+                int col = table.columnAtPoint(e.getPoint());
+                TreePath path = model.getPathForRow(row);
 
-                if (row >= 0) {
-                    TreePath path = model.getPathForRow(row);
-                    if (path != null) {
-                        JTree tree = model.getTree();
-                        DefaultMutableTreeNode node =
-                            (DefaultMutableTreeNode) path.getLastPathComponent();
+                if (path != null) {
+                    SwingUtilities.invokeLater(() -> labelPath.setText(
+                        Arrays.stream(path.getPath()).map(Object::toString).collect(Collectors.joining(" > "))));
+                }
 
-                        // Only toggle if not a leaf
-                        if (!node.isLeaf()) {
-                            if (tree.isExpanded(path)) {
-                                tree.collapsePath(path);
-                            } else {
-                                tree.expandPath(path);
-                            }
+                if (col != 0) {
+                    lastRowClicked = -1;
+                    return;
+                }
+
+                // Only handle expansion on double-click
+                long now = System.currentTimeMillis();
+                if (now - lastClickTime > DOUBLE_CLICK_MS || lastRowClicked == -1 || row != lastRowClicked) {
+                    lastClickTime = now;
+                    lastRowClicked = row;
+                    return;
+                }
+                lastClickTime = 0;
+                lastRowClicked = -1;
+
+                if (path != null) {
+                    JTree tree = model.getTree();
+                    DefaultMutableTreeNode node = (DefaultMutableTreeNode) path.getLastPathComponent(); // selected node
+
+                    // Only toggle if not a leaf
+                    if (!node.isLeaf()) {
+                        if (tree.isExpanded(path)) {
+                            tree.collapsePath(path);
+                        }
+                        else {
+                            tree.expandPath(path);
                         }
                     }
                 }
             }
         });
 
-        table.setRowHeight(20);
-        table.setShowGrid(true);
-    }
-
-    // Custom table model that syncs with tree
-    static class TreeTableModel extends AbstractTableModel {
-        @Getter
-        private final JTree tree;
-        private final java.util.List<TreePath> visiblePaths = new ArrayList<>();
-
-        public TreeTableModel(DefaultMutableTreeNode root) {
-            tree = new JTree(root);
-            tree.setRootVisible(false);
-            tree.setShowsRootHandles(true);
-
-            // Listen to tree expansion/collapse events
-            tree.addTreeExpansionListener(new TreeExpansionListener() {
-                @Override
-                public void treeExpanded(TreeExpansionEvent event) {
-                    updateVisiblePaths();
-                    fireTableDataChanged();
-                }
-
-                @Override
-                public void treeCollapsed(TreeExpansionEvent event) {
-                    updateVisiblePaths();
-                    fireTableDataChanged();
-                }
-            });
-
-            // Initial expansion
-            tree.expandRow(0);
-            updateVisiblePaths();
-        }
-
-        private void updateVisiblePaths() {
-            visiblePaths.clear();
-            for (int i = 0; i < tree.getRowCount(); i++) {
-                visiblePaths.add(tree.getPathForRow(i));
-            }
-        }
-
-        public TreePath getPathForRow(int row) {
-            if (row >= 0 && row < visiblePaths.size()) {
-                return visiblePaths.get(row);
-            }
-            return null;
-        }
-
-        @Override
-        public int getRowCount() {
-            return visiblePaths.size();
-        }
-
-        @Override
-        public int getColumnCount() {
-            return 2;
-        }
-
-        @Override
-        public String getColumnName(int column) {
-            return column == 0 ? "Node" : "Value";
-        }
-
-        @Override
-        public Object getValueAt(int row, int column) {
-            TreePath path = getPathForRow(row);
-            if (path == null) {
-                return null;
-            }
-
-            DefaultMutableTreeNode node = (DefaultMutableTreeNode) path.getLastPathComponent();
-
-            if (column == 0) {
-                return node.getUserObject();
-            }
-            // Display data for the node - customize this for your JSON-like data
-            return "Value: " + node.getUserObject() + " [" + node.getChildCount() + " children]";
-        }
     }
 
     // Tree cell renderer
     static class TreeTableCellRenderer extends DefaultTreeCellRenderer implements TableCellRenderer {
         private final TreeTableModel model;
-        private final int indentSize = 20;
 
         public TreeTableCellRenderer(TreeTableModel model) {
             this.model = model;
@@ -168,26 +135,23 @@ public class TreeTable extends JComponent {
                 return this;
             }
 
-            DefaultMutableTreeNode node = (DefaultMutableTreeNode) path.getLastPathComponent();
+            DefaultMutableTreeNode node = (DefaultMutableTreeNode) path.getLastPathComponent(); // Selected tree node
             JTree tree = model.getTree();
-
-            // Check if node is expanded, leaf, etc.
-            boolean expanded = tree.isExpanded(path);
-            boolean leaf = node.isLeaf();
 
             // Use the default tree cell renderer to render this specific node
             super.getTreeCellRendererComponent(
                 tree,
                 node.getUserObject(),  // The node's value
                 isSelected,
-                expanded,
-                leaf,
+                tree.isExpanded(path),
+                node.isLeaf(),
                 row,
                 hasFocus
             );
 
             // Add indentation based on depth
             int depth = path.getPathCount() - 1;
+            int indentSize = 20;
             setBorder(BorderFactory.createEmptyBorder(0, depth * indentSize, 0, 0));
 
             if (isSelected) {
