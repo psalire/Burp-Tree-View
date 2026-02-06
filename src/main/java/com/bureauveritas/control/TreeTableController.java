@@ -4,17 +4,16 @@ import burp.api.montoya.http.message.requests.HttpRequest;
 import com.bureauveritas.BurpApi;
 import com.bureauveritas.model.MutableTreeNodeWithKey;
 import com.bureauveritas.model.TreeTableModel;
-import com.bureauveritas.view.HtmlTableCellRenderer;
-import com.bureauveritas.view.TreeTableCellRenderer;
+import com.bureauveritas.view.ValueCellRenderer;
+import com.bureauveritas.view.TreeCellRenderer;
 import lombok.Getter;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import javax.swing.*;
-import javax.swing.event.TreeExpansionListener;
-import javax.swing.table.*;
 import javax.swing.tree.*;
 import java.awt.*;
+import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.Arrays;
@@ -24,55 +23,32 @@ import java.util.stream.Collectors;
  * JTable with a JTree in the first column, value in the second column
  * 1. JTable uses TreeTableModel, which maintains the data of a JTree (tree node data is JsonNode)
  * 2. The JTree notifies JTable of data changes with fireTableDataChanged()
- * 3. TreeTableCellRenderer renders the cells using TreeTableModel
- * (The JTree listens for double-clicks to expand/collapse, and notifies JTable of changes)
- * (Table model => TreeTableModel; Cell renderer => TreeTableCellRenderer)
+ * 3. The JTree listens for double-clicks to expand/collapse, and notifies JTable of changes
  */
 public class TreeTableController {
     @Getter
     private final JTable table;
-    private final JLabel labelPath;
     private final TreeTableModel model;
     private final DefaultMutableTreeNode rootTreeNode;
     private final JTree tree;
 
-    public TreeTableController(JLabel label) {
-        labelPath = label;
-
+    public TreeTableController() {
         rootTreeNode = new DefaultMutableTreeNode("Root");
         tree = new JTree(rootTreeNode);
         model = new TreeTableModel(tree);
         table = new JTable(model);
-        table.putClientProperty("html.disable", Boolean.FALSE);
 
         // Set tree renderer for first column
         table.getColumnModel()
             .getColumn(0)
-            .setCellRenderer(new TreeTableCellRenderer(model));
-        // Enable HTML rendering for second column
+            .setCellRenderer(new TreeCellRenderer(model));
+        // Set value renderer for second column
         table.getColumnModel()
             .getColumn(1)
-            .setCellRenderer(new HtmlTableCellRenderer());
+            .setCellRenderer(new ValueCellRenderer(model));
 
         // Disable cell editing
         table.setDefaultEditor(Object.class, null);
-
-        table.setShowGrid(true);
-
-        // Listen to table selection changes
-        table.getSelectionModel().addListSelectionListener(e -> {
-            if (e.getValueIsAdjusting()) {
-                return;
-            }
-            int selectedRow = table.getSelectedRow();
-            if (selectedRow >= 0) {
-                TreePath path = model.getPathForRow(selectedRow);
-                if (path != null) {
-                    // Update path label
-                    labelPath.setText(getPathString(path));
-                }
-            }
-        });
 
         // Add mouse listener to handle expand/collapse
         table.addMouseListener(new MouseAdapter() {
@@ -140,6 +116,13 @@ public class TreeTableController {
         });
     }
 
+    public void collapseAll(ActionEvent e) {
+        collapseAll();
+    }
+    public void expandAll(ActionEvent e) {
+        expandAll();
+    }
+
     public void collapseAll() {
         // Reload the tree
         ((DefaultTreeModel) tree.getModel()).nodeStructureChanged(rootTreeNode);
@@ -202,5 +185,14 @@ public class TreeTableController {
         return Arrays.stream(path.getPath())
             .map(Object::toString)
             .collect(Collectors.joining(" > "));
+    }
+
+    public String getPathStringByRow(int row) {
+        TreePath path = model.getPathForRow(row);
+        if (path == null) {
+            return null;
+        }
+        // Update path label
+        return getPathString(path);
     }
 }

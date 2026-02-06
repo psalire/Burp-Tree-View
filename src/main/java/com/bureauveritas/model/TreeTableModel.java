@@ -2,7 +2,6 @@ package com.bureauveritas.model;
 
 import lombok.Getter;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.node.JsonNodeType;
 
 import javax.swing.*;
 import javax.swing.event.TreeExpansionEvent;
@@ -114,36 +113,8 @@ public class TreeTableModel extends AbstractTableModel {
                     return node.getKey();
                 }
             }
-            return nodeObject;
         }
-
-        // Value Column
-        if (column == 1) {
-            String ret = "";
-            String caption = "";
-            String separator = "<b>·</b>";
-            if (nodeObject instanceof JsonNode jsonNode) {
-                if (jsonNode.isValueNode()) {
-                    JsonNodeType nodeType = jsonNode.getNodeType();
-                    ret = "<b>%s</b>".formatted(jsonNode.asString());
-                    if (nodeType == JsonNodeType.STRING) {
-                        ret = "\"%s\"".formatted(ret);
-                    }
-                    caption = "<i>(%s)</i>".formatted(nodeType.toString().toLowerCase());
-                }
-                else {
-                    String maybeEllipsis = node.getChildCount() > 0 ? "..." : "";
-                    caption = "<i>(%d items)</i>".formatted(jsonNode.size());
-                    if (jsonNode.isArray()) {
-                        ret = "<i>[%s]</i>".formatted(maybeEllipsis);
-                    }
-                    else if (jsonNode.isObject()) {
-                        ret = "<i>{%s}</i>".formatted(maybeEllipsis);
-                    }
-                }
-            }
-            return "<html>%s %s %s</html>".formatted(ret, separator, caption);
-        }
+        // Value Column (the renderer handles the formatting)
         return nodeObject;
     }
 }

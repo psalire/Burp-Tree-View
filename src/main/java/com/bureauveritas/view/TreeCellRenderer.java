@@ -1,6 +1,5 @@
 package com.bureauveritas.view;
 
-import com.bureauveritas.BurpApi;
 import com.bureauveritas.model.TreeTableModel;
 
 import javax.swing.*;
@@ -10,10 +9,10 @@ import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.TreePath;
 import java.awt.*;
 
-public class TreeTableCellRenderer extends DefaultTreeCellRenderer implements TableCellRenderer {
+public class TreeCellRenderer extends DefaultTreeCellRenderer implements TableCellRenderer {
     private final TreeTableModel model;
 
-    public TreeTableCellRenderer(TreeTableModel model) {
+    public TreeCellRenderer(TreeTableModel model) {
         this.model = model;
         putClientProperty("html.disable", Boolean.FALSE);
         setLeafIcon(UIManager.getIcon("Tree.leafIcon"));
@@ -35,14 +34,7 @@ public class TreeTableCellRenderer extends DefaultTreeCellRenderer implements Ta
 
         // Use the default tree cell renderer to render this specific node
         super.getTreeCellRendererComponent(
-            tree,
-            value,
-            isSelected,
-            tree.isExpanded(path),
-            node.isLeaf(),
-            row,
-            hasFocus
-        );
+            tree, value, isSelected, tree.isExpanded(path), node.isLeaf(), row, hasFocus);
 
         // Add indentation based on depth
         int depth = path.getPathCount() - 1;
