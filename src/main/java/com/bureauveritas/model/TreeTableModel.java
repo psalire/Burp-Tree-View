@@ -119,21 +119,31 @@ public class TreeTableModel extends AbstractTableModel {
 
         // Value Column
         if (column == 1) {
+            String ret = "";
+            String caption = "";
+            String separator = "<b>·</b>";
             if (nodeObject instanceof JsonNode jsonNode) {
                 if (jsonNode.isValueNode()) {
                     JsonNodeType nodeType = jsonNode.getNodeType();
+                    String value = jsonNode.asString();
                     if (nodeType == JsonNodeType.STRING) {
-                        return "\"%s\" (%s)".formatted(jsonNode.asString(), nodeType.toString().toLowerCase());
+                        value = "\"%s\"".formatted(value);
                     }
-                    return "%s (%s)".formatted(jsonNode.asString(), nodeType.toString().toLowerCase());
+                    ret = "<b>%s</b>".formatted(value);
+                    caption = "<i>(%s)</i>".formatted(nodeType.toString().toLowerCase());
                 }
-                if (jsonNode.isArray()) {
-                    return "[%s] (%d items)".formatted(node.getChildCount() > 0 ? "..." : "", jsonNode.size());
-                }
-                if (jsonNode.isObject()) {
-                    return "{%s} (%d items)".formatted(node.getChildCount() > 0 ? "..." : "", jsonNode.size());
+                else {
+                    String maybeEllipsis = node.getChildCount() > 0 ? "..." : "";
+                    caption = "<i>(%d items)</i>".formatted(jsonNode.size());
+                    if (jsonNode.isArray()) {
+                        ret = "<i>[%s]</i>".formatted(maybeEllipsis);
+                    }
+                    else if (jsonNode.isObject()) {
+                        ret = "<i>{%s}</i>".formatted(maybeEllipsis);
+                    }
                 }
             }
+            return "<html>%s %s %s</html>".formatted(ret, separator, caption);
         }
         return nodeObject;
     }

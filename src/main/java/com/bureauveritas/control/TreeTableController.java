@@ -4,6 +4,7 @@ import burp.api.montoya.http.message.requests.HttpRequest;
 import com.bureauveritas.BurpApi;
 import com.bureauveritas.model.MutableTreeNodeWithKey;
 import com.bureauveritas.model.TreeTableModel;
+import com.bureauveritas.view.HtmlTableCellRenderer;
 import com.bureauveritas.view.TreeTableCellRenderer;
 import lombok.Getter;
 import tools.jackson.databind.JsonNode;
@@ -42,11 +43,17 @@ public class TreeTableController {
         tree = new JTree(rootTreeNode);
         model = new TreeTableModel(tree);
         table = new JTable(model);
+        table.putClientProperty("html.disable", Boolean.FALSE);
 
         // Set tree renderer for first column
         table.getColumnModel()
             .getColumn(0)
             .setCellRenderer(new TreeTableCellRenderer(model));
+        // Enable HTML rendering for second column
+        table.getColumnModel()
+            .getColumn(1)
+            .setCellRenderer(new HtmlTableCellRenderer());
+
         // Disable cell editing
         table.setDefaultEditor(Object.class, null);
 

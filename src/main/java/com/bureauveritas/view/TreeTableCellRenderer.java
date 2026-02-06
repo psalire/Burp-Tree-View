@@ -1,5 +1,6 @@
 package com.bureauveritas.view;
 
+import com.bureauveritas.BurpApi;
 import com.bureauveritas.model.TreeTableModel;
 
 import javax.swing.*;
@@ -14,6 +15,7 @@ public class TreeTableCellRenderer extends DefaultTreeCellRenderer implements Ta
 
     public TreeTableCellRenderer(TreeTableModel model) {
         this.model = model;
+        putClientProperty("html.disable", Boolean.FALSE);
         setLeafIcon(UIManager.getIcon("Tree.leafIcon"));
         setClosedIcon(UIManager.getIcon("Tree.closedIcon"));
         setOpenIcon(UIManager.getIcon("Tree.openIcon"));
@@ -46,15 +48,6 @@ public class TreeTableCellRenderer extends DefaultTreeCellRenderer implements Ta
         int depth = path.getPathCount() - 1;
         int indentSize = 20;
         setBorder(BorderFactory.createEmptyBorder(0, depth * indentSize, 0, 0));
-
-        if (isSelected) {
-            setBackground(table.getSelectionBackground());
-            setForeground(table.getSelectionForeground());
-        }
-        else {
-            setBackground(table.getBackground());
-            setForeground(table.getForeground());
-        }
 
         return this;
     }
