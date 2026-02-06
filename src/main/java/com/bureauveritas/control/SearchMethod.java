@@ -9,6 +9,9 @@ public enum SearchMethod {
     }),
     JMESPATH(new AbstractSearchMethodHandler("JMESPath Query") {
 
+    }),
+    JSONPATH(new AbstractSearchMethodHandler("JSONPath Query") {
+
     });
 
     private final AbstractSearchMethodHandler handler;

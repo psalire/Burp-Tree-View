@@ -33,6 +33,7 @@ public class TreeViewUI {
 
         comboBoxSearchType.addItem(SearchMethod.REGEX);
         comboBoxSearchType.addItem(SearchMethod.JQ);
+        comboBoxSearchType.addItem(SearchMethod.JSONPATH);
         comboBoxSearchType.addItem(SearchMethod.JMESPATH);
 
         // Handle enter press
