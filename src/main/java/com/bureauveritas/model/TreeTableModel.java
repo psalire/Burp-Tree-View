@@ -125,11 +125,10 @@ public class TreeTableModel extends AbstractTableModel {
             if (nodeObject instanceof JsonNode jsonNode) {
                 if (jsonNode.isValueNode()) {
                     JsonNodeType nodeType = jsonNode.getNodeType();
-                    String value = jsonNode.asString();
+                    ret = "<b>%s</b>".formatted(jsonNode.asString());
                     if (nodeType == JsonNodeType.STRING) {
-                        value = "\"%s\"".formatted(value);
+                        ret = "\"%s\"".formatted(ret);
                     }
-                    ret = "<b>%s</b>".formatted(value);
                     caption = "<i>(%s)</i>".formatted(nodeType.toString().toLowerCase());
                 }
                 else {
