@@ -10,6 +10,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import javax.swing.*;
+import javax.swing.event.TreeExpansionListener;
 import javax.swing.table.*;
 import javax.swing.tree.*;
 import java.awt.*;
@@ -130,6 +131,22 @@ public class TreeTableController {
                 }
             }
         });
+    }
+
+    public void collapseAll() {
+        // Reload the tree
+        ((DefaultTreeModel) tree.getModel()).nodeStructureChanged(rootTreeNode);
+    }
+
+    public void expandAll() {
+        // Expand all rows from top to bottom
+        for (int row = 0; row < tree.getRowCount(); row++) {
+            DefaultMutableTreeNode node =
+                (DefaultMutableTreeNode) tree.getPathForRow(row).getLastPathComponent();
+            if (node.getChildCount() > 0) {
+                tree.expandRow(row);
+            }
+        }
     }
 
     public void buildTree(HttpRequest request) {

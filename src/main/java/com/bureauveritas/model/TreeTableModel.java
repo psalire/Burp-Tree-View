@@ -1,9 +1,8 @@
 package com.bureauveritas.model;
 
-import com.bureauveritas.BurpApi;
-import com.bureauveritas.control.TreeTableController;
 import lombok.Getter;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.JsonNodeType;
 
 import javax.swing.*;
 import javax.swing.event.TreeExpansionEvent;
@@ -11,16 +10,14 @@ import javax.swing.event.TreeExpansionListener;
 import javax.swing.event.TreeModelEvent;
 import javax.swing.event.TreeModelListener;
 import javax.swing.table.AbstractTableModel;
-import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.TreePath;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
 
 public class TreeTableModel extends AbstractTableModel {
     @Getter
     private final JTree tree;
-    private final java.util.List<TreePath> visiblePaths = new ArrayList<>();
+    private final List<TreePath> visiblePaths = new ArrayList<>();
 
     public TreeTableModel(JTree t) {
         tree = t;
@@ -67,6 +64,7 @@ public class TreeTableModel extends AbstractTableModel {
     public void refresh() {
         updateVisiblePaths();
         fireTableDataChanged();
+        tree.updateUI();
     }
 
     private void updateVisiblePaths() {
@@ -120,15 +118,21 @@ public class TreeTableModel extends AbstractTableModel {
         }
 
         // Value Column
-        if (nodeObject instanceof JsonNode jsonNode) {
-            if (jsonNode.isValueNode()) {
-                return jsonNode.asString();
-            }
-            if (jsonNode.isArray()) {
-                return "[%s] (%d items)".formatted(node.getChildCount() > 0 ? "..." : "", jsonNode.size());
-            }
-            if (jsonNode.isObject()) {
-                return "{%s} (%d items)".formatted(node.getChildCount() > 0 ? "..." : "", jsonNode.size());
+        if (column == 1) {
+            if (nodeObject instanceof JsonNode jsonNode) {
+                if (jsonNode.isValueNode()) {
+                    JsonNodeType nodeType = jsonNode.getNodeType();
+                    if (nodeType == JsonNodeType.STRING) {
+                        return "\"%s\" (%s)".formatted(jsonNode.asString(), nodeType.toString().toLowerCase());
+                    }
+                    return "%s (%s)".formatted(jsonNode.asString(), nodeType.toString().toLowerCase());
+                }
+                if (jsonNode.isArray()) {
+                    return "[%s] (%d items)".formatted(node.getChildCount() > 0 ? "..." : "", jsonNode.size());
+                }
+                if (jsonNode.isObject()) {
+                    return "{%s} (%d items)".formatted(node.getChildCount() > 0 ? "..." : "", jsonNode.size());
+                }
             }
         }
         return nodeObject;

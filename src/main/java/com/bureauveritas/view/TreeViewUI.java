@@ -45,6 +45,14 @@ public class TreeViewUI {
             }
         });
 
+        buttonCollapseAll.addActionListener(e -> {
+            treeTableController.collapseAll();
+        });
+
+        buttonExpandAll.addActionListener(e -> {
+            treeTableController.expandAll();
+        });
+
         BurpApi.getInstance().userInterface().applyThemeToComponent(panelRoot);
     }
 
