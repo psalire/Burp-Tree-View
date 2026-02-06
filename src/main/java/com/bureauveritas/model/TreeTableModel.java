@@ -1,14 +1,21 @@
 package com.bureauveritas.model;
 
+import com.bureauveritas.BurpApi;
+import com.bureauveritas.control.TreeTableController;
 import lombok.Getter;
+import tools.jackson.databind.JsonNode;
 
 import javax.swing.*;
 import javax.swing.event.TreeExpansionEvent;
 import javax.swing.event.TreeExpansionListener;
+import javax.swing.event.TreeModelEvent;
+import javax.swing.event.TreeModelListener;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.TreePath;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 public class TreeTableModel extends AbstractTableModel {
     @Getter
@@ -25,21 +32,48 @@ public class TreeTableModel extends AbstractTableModel {
         tree.addTreeExpansionListener(new TreeExpansionListener() {
             @Override
             public void treeExpanded(TreeExpansionEvent event) {
-                updateVisiblePaths();
-                fireTableDataChanged();
+                refresh();
             }
             @Override
             public void treeCollapsed(TreeExpansionEvent event) {
-                updateVisiblePaths();
-                fireTableDataChanged();
+                refresh();
             }
         });
+
+        // Listen to changes in the tree nodes
+        tree.getModel().addTreeModelListener(new TreeModelListener() {
+            @Override
+            public void treeNodesChanged(TreeModelEvent e) {
+                refresh();
+            }
+
+            @Override
+            public void treeNodesInserted(TreeModelEvent e) {
+                refresh();
+            }
+
+            @Override
+            public void treeNodesRemoved(TreeModelEvent e) {
+                refresh();
+            }
+
+            @Override
+            public void treeStructureChanged(TreeModelEvent e) {
+                refresh();
+            }
+        });
+    }
+
+    public void refresh() {
+        updateVisiblePaths();
+        fireTableDataChanged();
     }
 
     private void updateVisiblePaths() {
         visiblePaths.clear();
         for (int i = 0; i < tree.getRowCount(); i++) {
-            visiblePaths.add(tree.getPathForRow(i));
+            TreePath path = tree.getPathForRow(i);
+            visiblePaths.add(path);
         }
     }
 
@@ -62,7 +96,7 @@ public class TreeTableModel extends AbstractTableModel {
 
     @Override
     public String getColumnName(int column) {
-        return column == 0 ? "Node" : "Value";
+        return column == 0 ? "Key" : "Value";
     }
 
     @Override
@@ -72,12 +106,31 @@ public class TreeTableModel extends AbstractTableModel {
             return null;
         }
 
-        DefaultMutableTreeNode node = (DefaultMutableTreeNode) path.getLastPathComponent(); // selected node
+        MutableTreeNodeWithKey node = (MutableTreeNodeWithKey) path.getLastPathComponent(); // selected node
+        Object nodeObject = node.getUserObject();
 
+        // Key column
         if (column == 0) {
-            return node.getUserObject();
+            if (nodeObject instanceof JsonNode jsonNode) {
+                if (jsonNode.isValueNode() || jsonNode.isObject() || jsonNode.isArray()) {
+                    return node.getKey();
+                }
+            }
+            return nodeObject;
         }
-        // Display data for the node - customize this for your JSON-like data
-        return "Value: " + node.getUserObject() + " [" + node.getChildCount() + " children]";
+
+        // Value Column
+        if (nodeObject instanceof JsonNode jsonNode) {
+            if (jsonNode.isValueNode()) {
+                return jsonNode.asString();
+            }
+            if (jsonNode.isArray()) {
+                return "[%s] (%d items)".formatted(node.getChildCount() > 0 ? "..." : "", jsonNode.size());
+            }
+            if (jsonNode.isObject()) {
+                return "{%s} (%d items)".formatted(node.getChildCount() > 0 ? "..." : "", jsonNode.size());
+            }
+        }
+        return nodeObject;
     }
 }

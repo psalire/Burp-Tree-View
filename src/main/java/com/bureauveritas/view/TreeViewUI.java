@@ -3,6 +3,7 @@ package com.bureauveritas.view;
 import burp.api.montoya.http.message.HttpRequestResponse;
 import com.bureauveritas.BurpApi;
 import com.bureauveritas.control.SearchMethod;
+import com.bureauveritas.control.TreeTableController;
 import com.intellij.uiDesigner.core.GridConstraints;
 import com.intellij.uiDesigner.core.GridLayoutManager;
 
@@ -20,9 +21,11 @@ public class TreeViewUI {
     private JButton buttonCollapseAll;
     private JButton buttonGo;
     private JComboBox<SearchMethod> comboBoxSearchType;
+    private TreeTableController treeTableController;
 
     public void setHttpRequestResponse(HttpRequestResponse requestResponse) {
-
+        BurpApi.getInstance().logging().logToOutput("TreeViewUI setHttpRequestResponse");
+        treeTableController.buildTree(requestResponse.request());
     }
 
     public TreeViewUI() {
@@ -90,7 +93,8 @@ public class TreeViewUI {
 
     private void createUIComponents() {
         labelPath = new JLabel();
-        table = new TreeTable(labelPath).getTable();
+        treeTableController = new TreeTableController(labelPath);
+        table = treeTableController.getTable();
 
         textFieldSearch = new PlaceholderJTextField("Search Tree");
     }

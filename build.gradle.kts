@@ -13,6 +13,9 @@ repositories {
 dependencies {
     implementation("net.portswigger.burp.extensions:montoya-api:2025.12")
     implementation("com.intellij:forms_rt:7.0.3")
+    implementation("tools.jackson.core:jackson-databind:3.0.4")
+    implementation("tools.jackson.dataformat:jackson-dataformat-xml:3.0.4")
+    implementation("tools.jackson.dataformat:jackson-dataformat-yaml:3.0.4")
 
     compileOnly("org.projectlombok:lombok:1.18.42")
     annotationProcessor("org.projectlombok:lombok:1.18.42")
