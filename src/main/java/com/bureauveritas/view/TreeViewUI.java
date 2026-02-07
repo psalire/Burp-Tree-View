@@ -10,6 +10,7 @@ import com.bureauveritas.control.TreeTableController;
 import com.intellij.uiDesigner.core.GridConstraints;
 import com.intellij.uiDesigner.core.GridLayoutManager;
 import com.intellij.uiDesigner.core.Spacer;
+import tools.jackson.databind.ObjectMapper;
 
 import javax.swing.*;
 import javax.swing.plaf.FontUIResource;
@@ -29,7 +30,7 @@ public class TreeViewUI {
     private JButton buttonCollapseAll;
     private JButton buttonGo;
     private JComboBox<SearchMethod> comboBoxSearchType;
-    private final WebSocketMessageEditor burpEditor =
+    private final WebSocketMessageEditor burpEditorPreview =
         BurpApi.getInstance().userInterface().createWebSocketMessageEditor(EditorOptions.READ_ONLY);
     private JComponent componentBurpEditorPreviewText;
     private JButton buttonShowHidePreview;
@@ -39,15 +40,7 @@ public class TreeViewUI {
     private JLabel labelUpdateHint;
     private TreeTableController treeTableController;
     private boolean isPreviewVisible = true;
-
-    public void setHttpRequestResponse(HttpRequestResponse requestResponse) {
-        BurpApi.getInstance().logging().logToOutput("TreeViewUI setHttpRequestResponse");
-        treeTableController.buildTree(requestResponse.request().body());
-    }
-
-    public void setByteArray(ByteArray byteArray) {
-        treeTableController.buildTree(byteArray);
-    }
+    private final ObjectMapper jsonMapper = new ObjectMapper();
 
     public TreeViewUI() {
         $$$setupUI$$$();
@@ -71,7 +64,7 @@ public class TreeViewUI {
             }
         });
         // Listen to table selection to update the path string
-        treeTableController.getTable().getSelectionModel().addListSelectionListener(e -> {
+        table.getSelectionModel().addListSelectionListener(e -> {
             if (e.getValueIsAdjusting()) {
                 return;
             }
@@ -80,6 +73,12 @@ public class TreeViewUI {
                 labelPath.setText(treeTableController.getPathStringByRow(selectedRow));
             }
         });
+        // Listen to table data updates
+        table.getModel().addTableModelListener(e -> {
+            burpEditorPreview.setContents(
+                ByteArray.byteArray(jsonMapper.writeValueAsBytes(treeTableController.getJsonRootNode()))
+            );
+        });
 
         buttonCollapseAll.addActionListener(treeTableController::collapseAll);
         buttonExpandAll.addActionListener(treeTableController::expandAll);
@@ -87,6 +86,15 @@ public class TreeViewUI {
         buttonUpdateRequest.setEnabled(false);
 
         togglePreview(null); // Hide by default
+    }
+
+    public void setHttpRequestResponse(HttpRequestResponse requestResponse) {
+        BurpApi.getInstance().logging().logToOutput("TreeViewUI setHttpRequestResponse");
+        treeTableController.buildTree(requestResponse.request().body());
+    }
+
+    public void setByteArray(ByteArray byteArray) {
+        treeTableController.buildTree(byteArray);
     }
 
     private void togglePreview(ActionEvent e) {
@@ -155,7 +163,7 @@ public class TreeViewUI {
         labelUpdateHint = new JLabel();
         Font labelUpdateHintFont = this.$$$getFont$$$(null, Font.ITALIC, -1, labelUpdateHint.getFont());
         if (labelUpdateHintFont != null) labelUpdateHint.setFont(labelUpdateHintFont);
-        labelUpdateHint.setText("Update the request with the currently expanded tree");
+        labelUpdateHint.setText("Update the source with the transformed tree");
         panel4.add(labelUpdateHint, new GridConstraints(0, 1, 1, 1, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_NONE, GridConstraints.SIZEPOLICY_FIXED, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
         panelPreviewContainer = new JPanel();
         panelPreviewContainer.setLayout(new GridLayoutManager(2, 1, new Insets(5, 5, 5, 5), -1, -1));
@@ -221,8 +229,7 @@ public class TreeViewUI {
         table.getTableHeader().setDefaultRenderer(
             new LeftAlignHeaderCellRenderer(table.getTableHeader().getDefaultRenderer()));
 
-        componentBurpEditorPreviewText = (JComponent) burpEditor.uiComponent();
-        burpEditor.setContents(ByteArray.byteArray("{\"foo\":\"bar\"}"));
+        componentBurpEditorPreviewText = (JComponent) burpEditorPreview.uiComponent();
 
         textFieldSearch = new PlaceholderJTextField("Search/Transform Tree");
     }

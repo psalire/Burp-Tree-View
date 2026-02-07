@@ -32,6 +32,8 @@ public class TreeTableController {
     private final TreeTableModel model;
     private final DefaultMutableTreeNode rootTreeNode;
     private final JTree tree;
+    @Getter
+    private JsonNode jsonRootNode;
 
     public TreeTableController() {
         rootTreeNode = new DefaultMutableTreeNode("Root");
@@ -144,8 +146,8 @@ public class TreeTableController {
 
         rootTreeNode.removeAllChildren();
 
-        JsonNode jsonRoot = mapper.readTree(bytes.getBytes());
-        buildTreeDfs(jsonRoot, rootTreeNode);
+        jsonRootNode = mapper.readTree(bytes.getBytes());
+        buildTreeDfs(jsonRootNode, rootTreeNode);
 
         // Notify table UI of changes, to refresh
         ((DefaultTreeModel) tree.getModel()).nodeStructureChanged(rootTreeNode);
