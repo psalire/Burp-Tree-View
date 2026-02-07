@@ -16,14 +16,8 @@ public class ValueCellRenderer extends DefaultTableCellRenderer {
 
     public ValueCellRenderer(TreeTableModel model) {
         this.model = model;
+        captionColor = FontColorUtils.lighterHex(UIManager.getColor("Label.foreground"));
         putClientProperty("html.disable", Boolean.FALSE);
-
-        Color lighter = lighter(UIManager.getColor("Label.foreground"), 0.6f);
-        captionColor = String.format("#%02x%02x%02x",
-            lighter.getRed(),
-            lighter.getGreen(),
-            lighter.getBlue()
-        );
     }
 
     @Override

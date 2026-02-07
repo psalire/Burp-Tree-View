@@ -35,7 +35,8 @@ public class TreeViewUI {
     private JButton buttonShowHidePreview;
     private JSplitPane splitPane;
     private JPanel panelPreviewContainer;
-    private JButton buttonApplyChanges;
+    private JButton buttonUpdateRequest;
+    private JLabel labelUpdateHint;
     private TreeTableController treeTableController;
     private boolean isPreviewVisible = true;
 
@@ -46,6 +47,8 @@ public class TreeViewUI {
 
     public TreeViewUI() {
         $$$setupUI$$$();
+
+        labelUpdateHint.setForeground(FontColorUtils.lighter(UIManager.getColor("Label.foreground")));
 
         comboBoxSearchType.addItem(SearchMethod.REGEX);
         comboBoxSearchType.addItem(SearchMethod.JQ);
@@ -75,7 +78,7 @@ public class TreeViewUI {
         buttonCollapseAll.addActionListener(treeTableController::collapseAll);
         buttonExpandAll.addActionListener(treeTableController::expandAll);
         buttonShowHidePreview.addActionListener(this::togglePreview);
-        buttonApplyChanges.setEnabled(false);
+        buttonUpdateRequest.setEnabled(false);
 
         togglePreview(null); // Hide by default
 
@@ -136,11 +139,18 @@ public class TreeViewUI {
         comboBoxSearchType = new JComboBox();
         panel3.add(comboBoxSearchType, new GridConstraints(0, 3, 1, 1, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
         final JPanel panel4 = new JPanel();
-        panel4.setLayout(new GridLayoutManager(1, 1, new Insets(5, 0, 5, 0), -1, -1));
-        panel1.add(panel4, new GridConstraints(3, 0, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_BOTH, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, null, null, null, 0, false));
-        buttonApplyChanges = new JButton();
-        buttonApplyChanges.setText("Apply Changes");
-        panel4.add(buttonApplyChanges, new GridConstraints(0, 0, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_NONE, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
+        panel4.setLayout(new GridLayoutManager(1, 3, new Insets(0, 5, 5, 5), -1, -1));
+        panel1.add(panel4, new GridConstraints(3, 0, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_BOTH, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, null, null, null, 0, true));
+        buttonUpdateRequest = new JButton();
+        buttonUpdateRequest.setText("Apply");
+        panel4.add(buttonUpdateRequest, new GridConstraints(0, 0, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
+        final Spacer spacer1 = new Spacer();
+        panel4.add(spacer1, new GridConstraints(0, 2, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_WANT_GROW, 1, null, null, null, 0, false));
+        labelUpdateHint = new JLabel();
+        Font labelUpdateHintFont = this.$$$getFont$$$(null, Font.ITALIC, -1, labelUpdateHint.getFont());
+        if (labelUpdateHintFont != null) labelUpdateHint.setFont(labelUpdateHintFont);
+        labelUpdateHint.setText("Update the request with the currently expanded tree");
+        panel4.add(labelUpdateHint, new GridConstraints(0, 1, 1, 1, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_NONE, GridConstraints.SIZEPOLICY_FIXED, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
         panelPreviewContainer = new JPanel();
         panelPreviewContainer.setLayout(new GridLayoutManager(2, 1, new Insets(5, 5, 5, 5), -1, -1));
         splitPane.setRightComponent(panelPreviewContainer);
@@ -156,16 +166,16 @@ public class TreeViewUI {
         if (label1Font != null) label1.setFont(label1Font);
         label1.setText("Preview");
         panel6.add(label1, new GridConstraints(0, 0, 1, 1, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_NONE, GridConstraints.SIZEPOLICY_FIXED, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
-        final Spacer spacer1 = new Spacer();
-        panel6.add(spacer1, new GridConstraints(0, 1, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_WANT_GROW, 1, null, null, null, 0, false));
+        final Spacer spacer2 = new Spacer();
+        panel6.add(spacer2, new GridConstraints(0, 1, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_WANT_GROW, 1, null, null, null, 0, false));
         final JPanel panel7 = new JPanel();
         panel7.setLayout(new GridLayoutManager(1, 2, new Insets(0, 5, 5, 5), -1, -1));
         panelRoot.add(panel7, new GridConstraints(1, 0, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_BOTH, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, null, null, null, 0, true));
         buttonShowHidePreview = new JButton();
         buttonShowHidePreview.setText("Hide Preview");
         panel7.add(buttonShowHidePreview, new GridConstraints(0, 0, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
-        final Spacer spacer2 = new Spacer();
-        panel7.add(spacer2, new GridConstraints(0, 1, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_WANT_GROW, 1, null, null, null, 0, false));
+        final Spacer spacer3 = new Spacer();
+        panel7.add(spacer3, new GridConstraints(0, 1, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_WANT_GROW, 1, null, null, null, 0, false));
     }
 
     /**
@@ -202,7 +212,6 @@ public class TreeViewUI {
     private void createUIComponents() {
         treeTableController = new TreeTableController();
         table = treeTableController.getTable();
-        table.setShowGrid(true);
         table.getTableHeader().setDefaultRenderer(
             new LeftAlignHeaderCellRenderer(table.getTableHeader().getDefaultRenderer()));
 

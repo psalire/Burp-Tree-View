@@ -102,7 +102,6 @@ public class TreeTableModel extends AbstractTableModel {
         if (path == null) {
             return null;
         }
-
         MutableTreeNodeWithKey node = (MutableTreeNodeWithKey) path.getLastPathComponent(); // selected node
         Object nodeObject = node.getUserObject();
 

@@ -81,11 +81,6 @@ public class TreeTableController {
                     lastRowClicked = row;
                     return;
                 }
-//                int col = table.columnAtPoint(e.getPoint());
-//                if (col != 0) {
-//                    lastRowClicked = -1;
-//                    return;
-//                }
 
                 // Only handle expansion on double-click
                 long now = System.currentTimeMillis();
