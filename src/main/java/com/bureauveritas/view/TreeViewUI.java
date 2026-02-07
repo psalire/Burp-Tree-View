@@ -38,7 +38,8 @@ public class TreeViewUI {
     private JPanel panelPreviewContainer;
     private JButton buttonUpdateRequest;
     private JLabel labelUpdateHint;
-    private TreeTableController treeTableController;
+    private JButton buttonSendToSandbox;
+    private final TreeTableController treeTableController = new TreeTableController();
     private boolean isPreviewVisible = true;
     private final ObjectMapper jsonMapper = new ObjectMapper();
 
@@ -84,6 +85,8 @@ public class TreeViewUI {
         buttonExpandAll.addActionListener(treeTableController::expandAll);
         buttonShowHidePreview.addActionListener(this::togglePreview);
         buttonUpdateRequest.setEnabled(false);
+        buttonSendToSandbox.addActionListener(e ->
+            TreeViewSandboxUI.getInstance().handleSendTo(burpEditorPreview.getContents()));
 
         togglePreview(null); // Hide by default
     }
@@ -184,13 +187,16 @@ public class TreeViewUI {
         final Spacer spacer2 = new Spacer();
         panel6.add(spacer2, new GridConstraints(0, 1, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_WANT_GROW, 1, null, null, null, 0, false));
         final JPanel panel7 = new JPanel();
-        panel7.setLayout(new GridLayoutManager(1, 2, new Insets(0, 5, 5, 5), -1, -1));
+        panel7.setLayout(new GridLayoutManager(1, 3, new Insets(0, 5, 5, 5), -1, -1));
         panelRoot.add(panel7, new GridConstraints(1, 0, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_BOTH, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, null, null, null, 0, true));
         buttonShowHidePreview = new JButton();
         buttonShowHidePreview.setText("Hide Preview");
         panel7.add(buttonShowHidePreview, new GridConstraints(0, 0, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
         final Spacer spacer3 = new Spacer();
         panel7.add(spacer3, new GridConstraints(0, 1, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_WANT_GROW, 1, null, null, null, 0, false));
+        buttonSendToSandbox = new JButton();
+        buttonSendToSandbox.setText("Send to Sandbox");
+        panel7.add(buttonSendToSandbox, new GridConstraints(0, 2, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
     }
 
     /**
@@ -225,7 +231,6 @@ public class TreeViewUI {
     }
 
     private void createUIComponents() {
-        treeTableController = new TreeTableController();
         table = treeTableController.getTable();
         table.getTableHeader().setDefaultRenderer(
             new LeftAlignHeaderCellRenderer(table.getTableHeader().getDefaultRenderer()));
