@@ -75,8 +75,9 @@ public class TreeViewUI {
         buttonCollapseAll.addActionListener(treeTableController::collapseAll);
         buttonExpandAll.addActionListener(treeTableController::expandAll);
         buttonShowHidePreview.addActionListener(this::togglePreview);
-        togglePreview(null); // Hide by default
         buttonApplyChanges.setEnabled(false);
+
+        togglePreview(null); // Hide by default
 
         BurpApi.getInstance().userInterface().applyThemeToComponent(panelRoot);
     }

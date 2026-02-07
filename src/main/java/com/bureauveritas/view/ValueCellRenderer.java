@@ -12,10 +12,18 @@ import java.awt.*;
 
 public class ValueCellRenderer extends DefaultTableCellRenderer {
     private final TreeTableModel model;
+    private final String captionColor;
 
     public ValueCellRenderer(TreeTableModel model) {
         this.model = model;
         putClientProperty("html.disable", Boolean.FALSE);
+
+        Color lighter = lighter(UIManager.getColor("Label.foreground"), 0.6f);
+        captionColor = String.format("#%02x%02x%02x",
+            lighter.getRed(),
+            lighter.getGreen(),
+            lighter.getBlue()
+        );
     }
 
     @Override
@@ -32,19 +40,19 @@ public class ValueCellRenderer extends DefaultTableCellRenderer {
         // Add the formatting and caption
         String ret = "";
         String caption = "";
-        String separator = "<b>·</b>";
+        String separator = "";
         if (value instanceof JsonNode jsonNode) {
             if (jsonNode.isValueNode()) {
                 JsonNodeType nodeType = jsonNode.getNodeType();
-                ret = "<b>%s</b>".formatted(jsonNode.asString());
+                ret = jsonNode.asString();
                 if (nodeType == JsonNodeType.STRING) {
                     ret = "\"%s\"".formatted(ret);
                 }
-                caption = "<i>(%s)</i>".formatted(nodeType.toString().toLowerCase());
+                caption = "<i>%s</i>".formatted(nodeType.toString().toLowerCase());
             }
             else {
                 String maybeEllipsis = node.getChildCount() > 0 ? "..." : "";
-                caption = "<i>(%d items)</i>".formatted(jsonNode.size());
+                caption = "<i>%d items</i>".formatted(jsonNode.size());
                 if (jsonNode.isArray()) {
                     ret = "<i>[%s]</i>".formatted(maybeEllipsis);
                 }
@@ -52,7 +60,9 @@ public class ValueCellRenderer extends DefaultTableCellRenderer {
                     ret = "<i>{%s}</i>".formatted(maybeEllipsis);
                 }
             }
+            caption = "&nbsp;<span color=\"%s\">%s</span>".formatted(captionColor, caption);
         }
+        separator = "<span color=\"%s\"><b>%s</b></span>".formatted(captionColor, separator);
         value = "<html>%s %s %s</html>".formatted(ret, separator, caption);
 
         // Use the default table cell renderer to render this specific node
@@ -60,4 +70,13 @@ public class ValueCellRenderer extends DefaultTableCellRenderer {
 
         return this;
     }
+
+    private static Color lighter(Color color, float factor) {
+        return new Color(
+            Math.min((int)(color.getRed() + (255 - color.getRed()) * factor), 255),
+            Math.min((int)(color.getGreen() + (255 - color.getGreen()) * factor), 255),
+            Math.min((int)(color.getBlue() + (255 - color.getBlue()) * factor), 255)
+        );
+    }
+
 }
