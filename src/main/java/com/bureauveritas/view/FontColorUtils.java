@@ -1,6 +1,5 @@
 package com.bureauveritas.view;
 
-import burp.api.montoya.ui.Theme;
 import com.bureauveritas.BurpApi;
 
 import javax.swing.*;

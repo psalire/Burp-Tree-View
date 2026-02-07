@@ -40,28 +40,33 @@ public class ValueCellRenderer extends DefaultTableCellRenderer {
                 JsonNodeType nodeType = jsonNode.getNodeType();
                 ret = jsonNode.asString();
                 if (nodeType == JsonNodeType.STRING) {
-                    ret = "\"%s\"".formatted(ret);
+                    ret = withSpanLighterColor("\"") + ret + withSpanLighterColor("\"");
                 }
                 caption = "<i>%s</i>".formatted(nodeType.toString().toLowerCase());
             }
             else {
                 String maybeEllipsis = node.getChildCount() > 0 ? "..." : "";
-                caption = "<i>%d items</i>".formatted(jsonNode.size());
                 if (jsonNode.isArray()) {
                     ret = "<i>[%s]</i>".formatted(maybeEllipsis);
+                    caption = "<i>%d items</i>".formatted(jsonNode.size());
                 }
                 else if (jsonNode.isObject()) {
                     ret = "<i>{%s}</i>".formatted(maybeEllipsis);
+                    caption = "<i>%d fields</i>".formatted(jsonNode.size());
                 }
             }
-            caption = "&nbsp;<span color=\"%s\">%s</span>".formatted(captionColor, caption);
+            caption = "&nbsp;" + withSpanLighterColor(caption);
         }
-        separator = "<span color=\"%s\"><b>%s</b></span>".formatted(captionColor, separator);
+        separator = withSpanLighterColor("<b>%s</b>".formatted(separator));
         value = "<html>%s %s %s</html>".formatted(ret, separator, caption);
 
         // Use the default table cell renderer to render this specific node
         super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
 
         return this;
+    }
+
+    private String withSpanLighterColor(String text) {
+        return "<span color=\"%s\"><b>%s</b></span>".formatted(captionColor, text);
     }
 }
