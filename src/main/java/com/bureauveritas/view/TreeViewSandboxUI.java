@@ -30,8 +30,16 @@ public class TreeViewSandboxUI {
     private JComboBox<String> comboBoxAutoUpdateOnOff;
     private final ArrayList<JTextComponent> foundTextComponents = new ArrayList<>();
     private final ArrayList<UpdateTreeViewDocumentListener> attachedListeners = new ArrayList<>();
+    private static TreeViewSandboxUI instance;
 
-    public TreeViewSandboxUI() {
+    public static TreeViewSandboxUI getInstance() {
+        if (instance == null) {
+            instance = new TreeViewSandboxUI();
+        }
+        return instance;
+    }
+
+    private TreeViewSandboxUI() {
         $$$setupUI$$$();
 
         comboBoxAutoUpdateOnOff.addItem("On");
@@ -61,6 +69,10 @@ public class TreeViewSandboxUI {
         buttonUpdate.addActionListener(e ->
             treeViewUI.setByteArray(burpEditor.getContents())
         );
+    }
+
+    public void handleSendTo(ByteArray byteArray) {
+        burpEditor.setContents(byteArray);
     }
 
     private void attachBurpEditorListeners() {

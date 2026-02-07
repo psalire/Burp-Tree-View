@@ -3,6 +3,7 @@ package com.bureauveritas;
 import burp.api.montoya.BurpExtension;
 import burp.api.montoya.MontoyaApi;
 import com.bureauveritas.control.TreeViewRequestProvider;
+import com.bureauveritas.view.TreeViewContextMenuItems;
 import com.bureauveritas.view.TreeViewSandboxUI;
 
 public class TreeViewExtension implements BurpExtension {
@@ -13,8 +14,7 @@ public class TreeViewExtension implements BurpExtension {
         api.extension().setName(extensionName);
 
         api.userInterface().registerHttpRequestEditorProvider(TreeViewRequestProvider::new);
-
-        TreeViewSandboxUI suiteTabUI = new TreeViewSandboxUI();
-        api.userInterface().registerSuiteTab(extensionName, suiteTabUI.$$$getRootComponent$$$());
+        api.userInterface().registerSuiteTab(extensionName, TreeViewSandboxUI.getInstance().$$$getRootComponent$$$());
+        api.userInterface().registerContextMenuItemsProvider(new TreeViewContextMenuItems());
     }
 }
