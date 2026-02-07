@@ -18,7 +18,7 @@ public class PlaceholderJTextField extends JTextField {
 
         if (getText().isEmpty()) {
             Graphics2D g2 = (Graphics2D) g.create();
-            g2.setColor(Color.GRAY);
+            g2.setColor(FontColorUtils.lighter(UIManager.getColor("TextField.foreground")));
             g2.setFont(getFont());
 
             FontMetrics fm = g2.getFontMetrics();

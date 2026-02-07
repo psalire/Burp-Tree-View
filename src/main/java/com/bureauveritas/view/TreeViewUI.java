@@ -48,6 +48,8 @@ public class TreeViewUI {
     public TreeViewUI() {
         $$$setupUI$$$();
 
+        BurpApi.getInstance().userInterface().applyThemeToComponent(panelRoot);
+
         labelUpdateHint.setForeground(FontColorUtils.lighter(UIManager.getColor("Label.foreground")));
 
         comboBoxSearchType.addItem(SearchMethod.REGEX);
@@ -81,8 +83,6 @@ public class TreeViewUI {
         buttonUpdateRequest.setEnabled(false);
 
         togglePreview(null); // Hide by default
-
-        BurpApi.getInstance().userInterface().applyThemeToComponent(panelRoot);
     }
 
     private void togglePreview(ActionEvent e) {

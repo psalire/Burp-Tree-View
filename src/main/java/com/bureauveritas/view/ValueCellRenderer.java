@@ -64,13 +64,4 @@ public class ValueCellRenderer extends DefaultTableCellRenderer {
 
         return this;
     }
-
-    private static Color lighter(Color color, float factor) {
-        return new Color(
-            Math.min((int)(color.getRed() + (255 - color.getRed()) * factor), 255),
-            Math.min((int)(color.getGreen() + (255 - color.getGreen()) * factor), 255),
-            Math.min((int)(color.getBlue() + (255 - color.getBlue()) * factor), 255)
-        );
-    }
-
 }
