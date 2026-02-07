@@ -1,6 +1,7 @@
 package com.bureauveritas.view;
 
 import com.bureauveritas.model.TreeTableModel;
+import org.apache.commons.text.StringEscapeUtils;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.JsonNodeType;
 
@@ -38,7 +39,7 @@ public class ValueCellRenderer extends DefaultTableCellRenderer {
         if (value instanceof JsonNode jsonNode) {
             if (jsonNode.isValueNode()) {
                 JsonNodeType nodeType = jsonNode.getNodeType();
-                ret = jsonNode.asString();
+                ret = StringEscapeUtils.escapeHtml4(jsonNode.asString());
                 if (nodeType == JsonNodeType.STRING) {
                     ret = withSpanLighterColor("\"") + ret + withSpanLighterColor("\"");
                 }
@@ -59,6 +60,7 @@ public class ValueCellRenderer extends DefaultTableCellRenderer {
         }
         separator = withSpanLighterColor("<b>%s</b>".formatted(separator));
         value = "<html>%s %s %s</html>".formatted(ret, separator, caption);
+
 
         // Use the default table cell renderer to render this specific node
         super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
