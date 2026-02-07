@@ -42,7 +42,11 @@ public class TreeViewUI {
 
     public void setHttpRequestResponse(HttpRequestResponse requestResponse) {
         BurpApi.getInstance().logging().logToOutput("TreeViewUI setHttpRequestResponse");
-        treeTableController.buildTree(requestResponse.request());
+        treeTableController.buildTree(requestResponse.request().body());
+    }
+
+    public void setByteArray(ByteArray byteArray) {
+        treeTableController.buildTree(byteArray);
     }
 
     public TreeViewUI() {

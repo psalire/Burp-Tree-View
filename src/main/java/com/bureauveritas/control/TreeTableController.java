@@ -1,5 +1,6 @@
 package com.bureauveritas.control;
 
+import burp.api.montoya.core.ByteArray;
 import burp.api.montoya.http.message.requests.HttpRequest;
 import com.bureauveritas.BurpApi;
 import com.bureauveritas.model.MutableTreeNodeWithKey;
@@ -135,12 +136,15 @@ public class TreeTableController {
     }
 
     public void buildTree(HttpRequest request) {
-        BurpApi.getInstance().logging().logToOutput("TreeTable buildTree");
+        buildTree(request.body());
+    }
+
+    public void buildTree(ByteArray bytes) {
         ObjectMapper mapper = new ObjectMapper();
 
         rootTreeNode.removeAllChildren();
 
-        JsonNode jsonRoot = mapper.readTree(request.body().getBytes());
+        JsonNode jsonRoot = mapper.readTree(bytes.getBytes());
         buildTreeDfs(jsonRoot, rootTreeNode);
 
         // Notify table UI of changes, to refresh
