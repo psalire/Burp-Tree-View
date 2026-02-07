@@ -34,7 +34,14 @@ public class TreeViewRequestProvider implements ExtensionProvidedHttpRequestEdit
     public boolean isEnabledFor(HttpRequestResponse requestResponse) {
         // TODO: check if request body is parsable
         BurpApi.getInstance().logging().logToOutput("TreeViewRequestProvider isEnabledFor");
-        sendRequestResponseToTable(requestResponse);
+        if (requestResponse == null ||
+            (requestResponse.request().body().length() == 0 && requestResponse.response().body().length() == 0)
+        ) {
+            return false;
+        }
+        if (requestResponseHash == null || !requestResponseHash.equals(requestResponse.hashCode())) {
+            sendRequestResponseToTable(requestResponse);
+        }
         return true;
     }
 
@@ -42,13 +49,9 @@ public class TreeViewRequestProvider implements ExtensionProvidedHttpRequestEdit
         if (uiRootComponent == null) {
             return;
         }
+        BurpApi.getInstance().logging().logToOutput("updating request.....");
+        treeViewUI.setHttpRequestResponse(requestResponse);
         BurpApi.getInstance().logging().logToOutput("stored hash: " + requestResponseHash + ", new hash: " + requestResponse.hashCode());
-        // FIXME: checking hash causes table to not update w/ data despite calling setHttpRequestResponse. Maybe UI timing issue
-//        if (requestResponseHash == null || !requestResponseHash.equals(requestResponse.hashCode())) {
-            BurpApi.getInstance().logging().logToOutput("updating request.....");
-            BurpApi.getInstance().logging().logToOutput(requestResponse.request().toString());
-            treeViewUI.setHttpRequestResponse(requestResponse);
-//        }
         requestResponseHash = requestResponse.hashCode();
     }
 
