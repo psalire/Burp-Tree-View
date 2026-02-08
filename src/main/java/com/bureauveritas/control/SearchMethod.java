@@ -1,23 +1,20 @@
 package com.bureauveritas.control;
 
+import lombok.Getter;
+
 public enum SearchMethod {
-    REGEX(new AbstractSearchMethodHandler("Regex") {
+    REGEX(new SearchMethodHandler("Regex", new JqCliTransformer())),
+    JQ(new SearchMethodHandler("JQ Query (subprocess call)", new JqCliTransformer())),
+    JMESPATH(new SearchMethodHandler("JMESPath Query", new JqCliTransformer())),
+    JSONPATH(new SearchMethodHandler("JSONPath Query", new JqCliTransformer()));
 
-    }),
-    JQ(new AbstractSearchMethodHandler("JQ Query") {
+    private final SearchMethodHandler handler;
+    @Getter
+    private final iTreeTransformer transformer;
 
-    }),
-    JMESPATH(new AbstractSearchMethodHandler("JMESPath Query") {
-
-    }),
-    JSONPATH(new AbstractSearchMethodHandler("JSONPath Query") {
-
-    });
-
-    private final AbstractSearchMethodHandler handler;
-
-    SearchMethod(AbstractSearchMethodHandler h) {
+    SearchMethod(SearchMethodHandler h) {
         handler = h;
+        transformer = handler.getTransformer();
     }
 
     @Override

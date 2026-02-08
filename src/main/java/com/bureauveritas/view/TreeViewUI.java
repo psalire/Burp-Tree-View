@@ -28,7 +28,7 @@ public class TreeViewUI {
     private JTextField textFieldSearch;
     private JButton buttonExpandAll;
     private JButton buttonCollapseAll;
-    private JButton buttonGo;
+    private JButton buttonGoTransform;
     private JComboBox<SearchMethod> comboBoxSearchType;
     private final WebSocketMessageEditor burpEditorPreview =
         BurpApi.getInstance().userInterface().createWebSocketMessageEditor(EditorOptions.READ_ONLY);
@@ -60,7 +60,7 @@ public class TreeViewUI {
             @Override
             public void keyPressed(KeyEvent e) {
                 if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-                    buttonGo.doClick();
+                    buttonGoTransform.doClick();
                 }
             }
         });
@@ -87,6 +87,17 @@ public class TreeViewUI {
         buttonUpdateRequest.setEnabled(false);
         buttonSendToSandbox.addActionListener(e ->
             TreeViewSandboxUI.getInstance().handleSendTo(burpEditorPreview.getContents()));
+        buttonGoTransform.addActionListener(e -> {
+            SearchMethod searchMethod = (SearchMethod) comboBoxSearchType.getSelectedItem();
+            if (searchMethod != null) {
+                String transformed = searchMethod.getTransformer()
+                    .transformAsString(treeTableController.getJsonRootNode(), textFieldSearch.getText());
+                treeTableController.buildTree(transformed);
+                // The preview view does listen to table changes for the tree,
+                // but manually set the preview to account for non-tree outputs
+                burpEditorPreview.setContents(ByteArray.byteArray(transformed));
+            }
+        });
 
         togglePreview(null); // Hide by default
     }
@@ -151,9 +162,9 @@ public class TreeViewUI {
         buttonCollapseAll = new JButton();
         buttonCollapseAll.setText("Collapse All");
         panel3.add(buttonCollapseAll, new GridConstraints(0, 1, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
-        buttonGo = new JButton();
-        buttonGo.setText("Go");
-        panel3.add(buttonGo, new GridConstraints(0, 4, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
+        buttonGoTransform = new JButton();
+        buttonGoTransform.setText("Go");
+        panel3.add(buttonGoTransform, new GridConstraints(0, 4, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
         comboBoxSearchType = new JComboBox();
         panel3.add(comboBoxSearchType, new GridConstraints(0, 3, 1, 1, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
         final JPanel panel4 = new JPanel();
