@@ -150,6 +150,7 @@ public class TreeTableController {
     public void buildTree(JsonNode newJsonRootNode) {
         rootTreeNode.removeAllChildren();
         buildTreeDfs(newJsonRootNode, rootTreeNode);
+        jsonRootNode = newJsonRootNode;
         notifyTreeModel();
     }
 

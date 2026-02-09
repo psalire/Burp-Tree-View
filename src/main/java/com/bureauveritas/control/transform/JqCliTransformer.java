@@ -1,25 +1,18 @@
-package com.bureauveritas.control;
+package com.bureauveritas.control.transform;
 
 import com.bureauveritas.BurpApi;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 
 import java.io.*;
 import java.nio.file.Files;
 import java.util.concurrent.TimeUnit;
 
-public class JqCliTransformer implements iTreeTransformer {
+public class JqCliTransformer extends AbstractTreeTransformer {
     private static String jqCommand = "jq";
-    private final ObjectMapper mapper = new ObjectMapper();
-
-    @Override
-    public JsonNode transformAsJsonNode(JsonNode jsonNode, String query) {
-        return mapper.readTree(transformAsString(jsonNode, query));
-    }
 
     @Override
     public String transformAsString(JsonNode jsonNode, String query) {
-        String jsonString = mapper.writeValueAsString(jsonNode);
+        String jsonString = jsonMapper.writeValueAsString(jsonNode);
 
         File tempFile = null;
         try {
@@ -34,7 +27,8 @@ public class JqCliTransformer implements iTreeTransformer {
             // jq listens on stdin, which we write to
             Process process = pb.start();
             try (OutputStream stdin = process.getOutputStream();
-                 BufferedWriter stdinWriter = new BufferedWriter(new OutputStreamWriter(stdin))) {
+                 BufferedWriter stdinWriter = new BufferedWriter(new OutputStreamWriter(stdin))
+            ) {
                 stdinWriter.write(jsonString);
             }
 

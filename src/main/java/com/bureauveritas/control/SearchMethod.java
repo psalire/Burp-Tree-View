@@ -1,9 +1,11 @@
 package com.bureauveritas.control;
 
+import com.bureauveritas.control.transform.JqCliTransformer;
+import com.bureauveritas.control.transform.iTreeTransformer;
 import lombok.Getter;
 
 public enum SearchMethod {
-    REGEX(new SearchMethodHandler("Regex", new JqCliTransformer())),
+    REGEX(new SearchMethodHandler("Regex search", new JqCliTransformer())),
     JQ(new SearchMethodHandler("JQ Query (subprocess call)", new JqCliTransformer())),
     JMESPATH(new SearchMethodHandler("JMESPath Query", new JqCliTransformer())),
     JSONPATH(new SearchMethodHandler("JSONPath Query", new JqCliTransformer()));

@@ -7,18 +7,21 @@ import burp.api.montoya.ui.editor.WebSocketMessageEditor;
 import com.bureauveritas.BurpApi;
 import com.bureauveritas.control.SearchMethod;
 import com.bureauveritas.control.TreeTableController;
+import com.bureauveritas.model.TreeHistoryEntry;
+import com.bureauveritas.model.TreeInputHistory;
+import com.bureauveritas.view.component.JButtonZeroMargin;
+import com.bureauveritas.view.component.JTextFieldWithPlaceholder;
 import com.intellij.uiDesigner.core.GridConstraints;
 import com.intellij.uiDesigner.core.GridLayoutManager;
 import com.intellij.uiDesigner.core.Spacer;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import javax.swing.*;
 import javax.swing.plaf.FontUIResource;
 import javax.swing.text.StyleContext;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
+import java.awt.event.*;
 import java.util.Locale;
 
 public class TreeViewUI {
@@ -39,14 +42,21 @@ public class TreeViewUI {
     private JButton buttonUpdateRequest;
     private JLabel labelUpdateHint;
     private JButton buttonSendToSandbox;
+    private JButtonZeroMargin buttonPrev;
+    private JButtonZeroMargin buttonNext;
     private final TreeTableController treeTableController = new TreeTableController();
     private boolean isPreviewVisible = true;
     private final ObjectMapper jsonMapper = new ObjectMapper();
+    private TreeInputHistory treeInputHistory = new TreeInputHistory();
 
     public TreeViewUI() {
         $$$setupUI$$$();
 
         BurpApi.getInstance().userInterface().applyThemeToComponent(panelRoot);
+
+        buttonPrev.setEnabled(false);
+        buttonNext.setEnabled(false);
+        buttonUpdateRequest.setEnabled(false);
 
         labelUpdateHint.setForeground(FontColorUtils.lighter(UIManager.getColor("Label.foreground")));
 
@@ -54,6 +64,8 @@ public class TreeViewUI {
         comboBoxSearchType.addItem(SearchMethod.JQ);
         comboBoxSearchType.addItem(SearchMethod.JSONPATH);
         comboBoxSearchType.addItem(SearchMethod.JMESPATH);
+
+        togglePreview(null); // Hide preview by default
 
         // Handle enter press
         textFieldSearch.addKeyListener(new KeyAdapter() {
@@ -76,6 +88,7 @@ public class TreeViewUI {
         });
         // Listen to table data updates
         table.getModel().addTableModelListener(e -> {
+            BurpApi.getInstance().logging().logToOutput("Table updated event");
             burpEditorPreview.setContents(
                 ByteArray.byteArray(jsonMapper.writeValueAsBytes(treeTableController.getJsonRootNode()))
             );
@@ -84,31 +97,59 @@ public class TreeViewUI {
         buttonCollapseAll.addActionListener(treeTableController::collapseAll);
         buttonExpandAll.addActionListener(treeTableController::expandAll);
         buttonShowHidePreview.addActionListener(this::togglePreview);
-        buttonUpdateRequest.setEnabled(false);
         buttonSendToSandbox.addActionListener(e ->
             TreeViewSandboxUI.getInstance().handleSendTo(burpEditorPreview.getContents()));
         buttonGoTransform.addActionListener(e -> {
             SearchMethod searchMethod = (SearchMethod) comboBoxSearchType.getSelectedItem();
             if (searchMethod != null) {
+                String query = textFieldSearch.getText();
+                BurpApi.getInstance().logging().logToOutput("query: " + query);
                 String transformed = searchMethod.getTransformer()
-                    .transformAsString(treeTableController.getJsonRootNode(), textFieldSearch.getText());
-                treeTableController.buildTree(transformed);
-                // The preview view does listen to table changes for the tree,
-                // but manually set the preview to account for non-tree outputs
-                burpEditorPreview.setContents(ByteArray.byteArray(transformed));
+                    .transformAsString(treeTableController.getJsonRootNode(), query);
+                try {
+                    treeTableController.buildTree(transformed);
+                    treeInputHistory.addEntry(
+                        new TreeHistoryEntry(treeTableController.getJsonRootNode().deepCopy(), query));
+                }
+                catch (Exception ignored) {
+                    treeInputHistory.addEntry(new TreeHistoryEntry(null, query));
+                }
+                finally {
+                    // The preview view listens to table changes for the tree,
+                    // but need to manually set the preview to account for non-tree outputs
+                    burpEditorPreview.setContents(ByteArray.byteArray(transformed));
+                    buttonPrev.setEnabled(true);
+                }
             }
         });
+        buttonPrev.addActionListener(e -> handleTreeHistoryEntry(treeInputHistory.getPrevEntry()));
+        buttonNext.addActionListener(e -> handleTreeHistoryEntry(treeInputHistory.getNextEntry()));
+    }
 
-        togglePreview(null); // Hide by default
+    public void handleTreeHistoryEntry(TreeHistoryEntry entry) {
+        if (entry != null) {
+            treeTableController.buildTree(entry.node());
+            textFieldSearch.setText(entry.query());
+        }
+        buttonPrev.setEnabled(treeInputHistory.hasPrevEntry());
+        buttonNext.setEnabled(treeInputHistory.hasNextEntry());
     }
 
     public void setHttpRequestResponse(HttpRequestResponse requestResponse) {
         BurpApi.getInstance().logging().logToOutput("TreeViewUI setHttpRequestResponse");
         treeTableController.buildTree(requestResponse.request().body());
+        if (treeInputHistory.isEmpty()) {
+            // Add the initial history entry
+            treeInputHistory.addEntry(new TreeHistoryEntry(treeTableController.getJsonRootNode().deepCopy(), null));
+        }
     }
 
     public void setByteArray(ByteArray byteArray) {
         treeTableController.buildTree(byteArray);
+        if (treeInputHistory.isEmpty()) {
+            // Add the initial history entry
+            treeInputHistory.addEntry(new TreeHistoryEntry(treeTableController.getJsonRootNode().deepCopy(), null));
+        }
     }
 
     private void togglePreview(ActionEvent e) {
@@ -153,7 +194,7 @@ public class TreeViewUI {
         labelPath.setText(" ");
         panel2.add(labelPath, new GridConstraints(0, 0, 1, 1, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_NONE, GridConstraints.SIZEPOLICY_FIXED, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
         final JPanel panel3 = new JPanel();
-        panel3.setLayout(new GridLayoutManager(1, 5, new Insets(0, 10, 0, 10), -1, -1));
+        panel3.setLayout(new GridLayoutManager(1, 7, new Insets(0, 10, 0, 10), -1, -1));
         panel1.add(panel3, new GridConstraints(1, 0, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_BOTH, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, null, null, null, 0, false));
         panel3.add(textFieldSearch, new GridConstraints(0, 2, 1, 1, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_WANT_GROW, GridConstraints.SIZEPOLICY_FIXED, null, new Dimension(150, -1), null, 0, false));
         buttonExpandAll = new JButton();
@@ -167,6 +208,12 @@ public class TreeViewUI {
         panel3.add(buttonGoTransform, new GridConstraints(0, 4, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
         comboBoxSearchType = new JComboBox();
         panel3.add(comboBoxSearchType, new GridConstraints(0, 3, 1, 1, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
+        buttonPrev = new JButtonZeroMargin();
+        buttonPrev.setText("<");
+        panel3.add(buttonPrev, new GridConstraints(0, 5, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, null, null, null, 0, false));
+        buttonNext = new JButtonZeroMargin();
+        buttonNext.setText(">");
+        panel3.add(buttonNext, new GridConstraints(0, 6, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, null, null, null, 0, false));
         final JPanel panel4 = new JPanel();
         panel4.setLayout(new GridLayoutManager(1, 3, new Insets(0, 5, 5, 5), -1, -1));
         panel1.add(panel4, new GridConstraints(3, 0, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_BOTH, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, null, null, null, 0, true));
@@ -248,6 +295,6 @@ public class TreeViewUI {
 
         componentBurpEditorPreviewText = (JComponent) burpEditorPreview.uiComponent();
 
-        textFieldSearch = new PlaceholderJTextField("Search/Transform Tree");
+        textFieldSearch = new JTextFieldWithPlaceholder("Search/Transform Tree");
     }
 }

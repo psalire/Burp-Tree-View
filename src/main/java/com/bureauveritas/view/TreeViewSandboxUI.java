@@ -62,7 +62,7 @@ public class TreeViewSandboxUI {
             attachBurpEditorListeners();
 
             // Set an initial value
-            burpEditor.setContents(ByteArray.byteArray("{\"foo\":\"bar\"}"));
+            burpEditor.setContents(ByteArray.byteArray("{\"foo\":\"bar\",\"baz\":[1,2,3],\"fizz\":{\"buzz\": true}}"));
             treeViewUI.setByteArray(burpEditor.getContents());
         });
 

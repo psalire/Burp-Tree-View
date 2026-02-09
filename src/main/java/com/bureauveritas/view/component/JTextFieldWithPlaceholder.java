@@ -1,12 +1,14 @@
-package com.bureauveritas.view;
+package com.bureauveritas.view.component;
+
+import com.bureauveritas.view.FontColorUtils;
 
 import javax.swing.*;
 import java.awt.*;
 
-public class PlaceholderJTextField extends JTextField {
+public class JTextFieldWithPlaceholder extends JTextField {
     private final String placeholder;
 
-    public PlaceholderJTextField(String placeholder) {
+    public JTextFieldWithPlaceholder(String placeholder) {
         super();
         this.placeholder = placeholder;
     }
