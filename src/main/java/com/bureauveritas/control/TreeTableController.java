@@ -135,6 +135,10 @@ public class TreeTableController {
                 tree.expandRow(row);
             }
         }
+        SwingUtilities.invokeLater(() -> {
+            tree.revalidate();
+            tree.repaint();
+        });
     }
 
     public void buildTree(String str) {
