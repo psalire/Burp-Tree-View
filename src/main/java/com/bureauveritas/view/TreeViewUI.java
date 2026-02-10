@@ -102,15 +102,10 @@ public class TreeViewUI {
             SearchMethod searchMethod = (SearchMethod) comboBoxSearchType.getSelectedItem();
             if (searchMethod != null) {
                 String query = textFieldSearch.getText();
-                BurpApi.getInstance().logging().logToOutput("query: " + query);
-                BurpApi.getInstance().logging().logToOutput("transforming...");
                 try {
                     String transformed = searchMethod.getTransformer()
                         .transformAsString(treeTableController.getRootTreeNode(), query);
-                    BurpApi.getInstance().logging().logToOutput("transformed: " + transformed);
-                    BurpApi.getInstance().logging().logToOutput("building tree...");
                     treeTableController.buildTree(transformed);
-                    BurpApi.getInstance().logging().logToOutput("adding to history...");
                     treeInputHistory.addEntry(new TreeHistoryEntry(
                         treeTableController.getRootTreeNode().getJsonNode().deepCopy(),
                         query,
@@ -118,15 +113,11 @@ public class TreeViewUI {
                     ));
                     // The preview view listens to table changes for the tree,
                     // but need to manually set the preview to account for non-tree outputs
-                    BurpApi.getInstance().logging().logToOutput("setting contents...");
                     burpEditorPreview.setContents(ByteArray.byteArray(transformed));
                 }
                 catch (Exception ex) {
-                    BurpApi.getInstance().logging().logToOutput("Exception...");
                     BurpApi.getInstance().logging().logToError(ex);
-                    BurpApi.getInstance().logging().logToOutput("Setting contents...");
                     burpEditorPreview.setContents(ByteArray.byteArray(ex.toString()));
-                    BurpApi.getInstance().logging().logToOutput("Adding entry...");
                     treeInputHistory.addEntry(new TreeHistoryEntry(
                         null,
                         query,
@@ -152,19 +143,17 @@ public class TreeViewUI {
     }
 
     public void setHttpRequestResponse(HttpRequestResponse requestResponse) {
-        BurpApi.getInstance().logging().logToOutput("TreeViewUI setHttpRequestResponse");
         treeTableController.buildTree(requestResponse.request().body());
-        treeInputHistory.clear();
         resetTreeInputHistory();
     }
 
     public void setByteArray(ByteArray byteArray) {
         treeTableController.buildTree(byteArray);
-        treeInputHistory.clear();
         resetTreeInputHistory();
     }
 
     private void resetTreeInputHistory() {
+        treeInputHistory.clear();
         // Add the initial history entry
         treeInputHistory.addEntry(new TreeHistoryEntry(
             treeTableController.getRootTreeNode().getJsonNode().deepCopy(),
