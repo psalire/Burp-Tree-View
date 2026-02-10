@@ -51,8 +51,6 @@ public class TreeViewUI {
     public TreeViewUI() {
         $$$setupUI$$$();
 
-        BurpApi.getInstance().userInterface().applyThemeToComponent(panelRoot);
-
         buttonPrev.setEnabled(false);
         buttonNext.setEnabled(false);
         buttonUpdateRequest.setEnabled(false);
@@ -63,6 +61,8 @@ public class TreeViewUI {
         comboBoxSearchType.addItem(SearchMethod.JQ);
         comboBoxSearchType.addItem(SearchMethod.JSONPATH);
         comboBoxSearchType.addItem(SearchMethod.JMESPATH);
+
+        SwingUtilities.invokeLater(() -> BurpApi.getInstance().userInterface().applyThemeToComponent(panelRoot));
 
         togglePreview(null); // Hide preview by default
 
