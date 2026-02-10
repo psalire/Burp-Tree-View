@@ -11,7 +11,7 @@ public enum SearchMethod {
 
     private final SearchMethodHandler handler;
     @Getter
-    private final iTreeTransformer transformer;
+    private final AbstractTreeTransformer transformer;
 
     SearchMethod(SearchMethodHandler h) {
         handler = h;

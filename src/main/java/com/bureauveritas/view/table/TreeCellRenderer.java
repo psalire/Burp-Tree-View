@@ -1,6 +1,6 @@
-package com.bureauveritas.view;
+package com.bureauveritas.view.table;
 
-import com.bureauveritas.model.TreeTableModel;
+import com.bureauveritas.model.table.TreeTableModel;
 
 import javax.swing.*;
 import javax.swing.table.TableCellRenderer;

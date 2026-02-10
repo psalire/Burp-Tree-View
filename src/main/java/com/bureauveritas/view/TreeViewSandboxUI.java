@@ -29,6 +29,7 @@ public class TreeViewSandboxUI {
     private JButton buttonUpdate;
     private JComboBox<String> comboBoxAutoUpdateOnOff;
     private JButton buttonLoadExample;
+    private JComponent componentMatchAndTransformComponent;
     private final ArrayList<JTextComponent> foundTextComponents = new ArrayList<>();
     private final ArrayList<UpdateTreeViewDocumentListener> attachedListeners = new ArrayList<>();
     private static TreeViewSandboxUI instance;
@@ -191,6 +192,10 @@ public class TreeViewSandboxUI {
         panel4.add(buttonLoadExample, new GridConstraints(0, 2, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_NONE, 1, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
         final Spacer spacer1 = new Spacer();
         panel4.add(spacer1, new GridConstraints(0, 4, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_WANT_GROW, 1, null, null, null, 0, false));
+        final JPanel panel5 = new JPanel();
+        panel5.setLayout(new GridLayoutManager(1, 1, new Insets(10, 10, 10, 10), -1, -1));
+        tabbedPane1.addTab("Match & Transform", panel5);
+        panel5.add(componentMatchAndTransformComponent, new GridConstraints(0, 0, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_BOTH, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, null, null, null, 0, false));
     }
 
     /**
@@ -227,5 +232,6 @@ public class TreeViewSandboxUI {
     private void createUIComponents() {
         componentTextEditor = (JComponent) burpEditor.uiComponent();
         componentTreeView = treeViewUI.$$$getRootComponent$$$();
+        componentMatchAndTransformComponent = MatchAndTransformUI.getNewComponentInstance();
     }
 }

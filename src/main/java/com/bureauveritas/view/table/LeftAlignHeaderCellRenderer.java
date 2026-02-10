@@ -1,4 +1,4 @@
-package com.bureauveritas.view;
+package com.bureauveritas.view.table;
 
 import javax.swing.*;
 import javax.swing.border.Border;

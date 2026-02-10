@@ -1,6 +1,7 @@
-package com.bureauveritas.view;
+package com.bureauveritas.view.table;
 
-import com.bureauveritas.model.TreeTableModel;
+import com.bureauveritas.model.table.TreeTableModel;
+import com.bureauveritas.view.FontColorUtils;
 import org.apache.commons.text.StringEscapeUtils;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.JsonNodeType;

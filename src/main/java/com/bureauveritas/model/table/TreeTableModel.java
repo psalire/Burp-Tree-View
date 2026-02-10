@@ -1,5 +1,6 @@
-package com.bureauveritas.model;
+package com.bureauveritas.model.table;
 
+import com.bureauveritas.model.MutableTreeNodeWithKey;
 import lombok.Getter;
 import tools.jackson.databind.JsonNode;
 
@@ -69,6 +70,7 @@ public class TreeTableModel extends AbstractTableModel {
     private void updateVisiblePaths() {
         visiblePaths.clear();
         for (int i = 0; i < tree.getRowCount(); i++) {
+            // Get the path as it is shown in the JTree
             TreePath path = tree.getPathForRow(i);
             visiblePaths.add(path);
         }

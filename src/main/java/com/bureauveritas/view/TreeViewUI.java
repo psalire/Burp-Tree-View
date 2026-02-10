@@ -11,6 +11,7 @@ import com.bureauveritas.model.TreeHistoryEntry;
 import com.bureauveritas.model.TreeInputHistory;
 import com.bureauveritas.view.component.JButtonZeroMargin;
 import com.bureauveritas.view.component.JTextFieldWithPlaceholder;
+import com.bureauveritas.view.table.LeftAlignHeaderCellRenderer;
 import com.intellij.uiDesigner.core.GridConstraints;
 import com.intellij.uiDesigner.core.GridLayoutManager;
 import com.intellij.uiDesigner.core.Spacer;
@@ -58,9 +59,9 @@ public class TreeViewUI {
         labelUpdateHint.setForeground(FontColorUtils.lighter(UIManager.getColor("Label.foreground")));
 
         comboBoxSearchType.addItem(SearchMethod.REGEX);
-        comboBoxSearchType.addItem(SearchMethod.JQ);
         comboBoxSearchType.addItem(SearchMethod.JSONPATH);
         comboBoxSearchType.addItem(SearchMethod.JMESPATH);
+        comboBoxSearchType.addItem(SearchMethod.JQ);
 
         SwingUtilities.invokeLater(() -> BurpApi.getInstance().userInterface().applyThemeToComponent(panelRoot));
 
