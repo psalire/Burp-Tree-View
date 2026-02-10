@@ -17,6 +17,8 @@ dependencies {
     implementation("tools.jackson.dataformat:jackson-dataformat-xml:3.0.4")
     implementation("tools.jackson.dataformat:jackson-dataformat-yaml:3.0.4")
     implementation("org.apache.commons:commons-text:1.15.0")
+    implementation("io.burt:jmespath-gson:0.6.0")
+    implementation("com.google.code.gson:gson:2.13.2")
 
     compileOnly("org.projectlombok:lombok:1.18.42")
     annotationProcessor("org.projectlombok:lombok:1.18.42")
