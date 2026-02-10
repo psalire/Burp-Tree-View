@@ -14,7 +14,6 @@ import com.bureauveritas.view.component.JTextFieldWithPlaceholder;
 import com.intellij.uiDesigner.core.GridConstraints;
 import com.intellij.uiDesigner.core.GridLayoutManager;
 import com.intellij.uiDesigner.core.Spacer;
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import javax.swing.*;
@@ -90,7 +89,7 @@ public class TreeViewUI {
         table.getModel().addTableModelListener(e -> {
             BurpApi.getInstance().logging().logToOutput("Table updated event");
             burpEditorPreview.setContents(
-                ByteArray.byteArray(jsonMapper.writeValueAsBytes(treeTableController.getJsonRootNode()))
+                ByteArray.byteArray(jsonMapper.writeValueAsBytes(treeTableController.getRootTreeNode().getJsonNode()))
             );
         });
 
@@ -104,21 +103,31 @@ public class TreeViewUI {
             if (searchMethod != null) {
                 String query = textFieldSearch.getText();
                 BurpApi.getInstance().logging().logToOutput("query: " + query);
-                String transformed = searchMethod.getTransformer()
-                    .transformAsString(treeTableController.getJsonRootNode(), query);
+                BurpApi.getInstance().logging().logToOutput("transforming...");
                 try {
+                    String transformed = searchMethod.getTransformer()
+                        .transformAsString(treeTableController.getRootTreeNode(), query);
+                    BurpApi.getInstance().logging().logToOutput("transformed: " + transformed);
+                    BurpApi.getInstance().logging().logToOutput("building tree...");
                     treeTableController.buildTree(transformed);
+                    BurpApi.getInstance().logging().logToOutput("adding to history...");
                     treeInputHistory.addEntry(
-                        new TreeHistoryEntry(treeTableController.getJsonRootNode().deepCopy(), query));
+                        new TreeHistoryEntry(treeTableController.getRootTreeNode().getJsonNode().deepCopy(), query));
+                    // The preview view listens to table changes for the tree,
+                    // but need to manually set the preview to account for non-tree outputs
+                    BurpApi.getInstance().logging().logToOutput("setting contents...");
+                    burpEditorPreview.setContents(ByteArray.byteArray(transformed));
                 }
-                catch (Exception ignored) {
+                catch (Exception ex) {
+                    BurpApi.getInstance().logging().logToOutput("Exception...");
+                    BurpApi.getInstance().logging().logToError(ex);
+                    BurpApi.getInstance().logging().logToOutput("Setting contents...");
+                    burpEditorPreview.setContents(ByteArray.byteArray(ex.toString()));
+                    BurpApi.getInstance().logging().logToOutput("Adding entry...");
                     treeInputHistory.addEntry(new TreeHistoryEntry(null, query));
                 }
                 finally {
-                    // The preview view listens to table changes for the tree,
-                    // but need to manually set the preview to account for non-tree outputs
-                    burpEditorPreview.setContents(ByteArray.byteArray(transformed));
-                    buttonPrev.setEnabled(true);
+                    renderPrevNextButtons();
                 }
             }
         });
@@ -131,25 +140,31 @@ public class TreeViewUI {
             treeTableController.buildTree(entry.node());
             textFieldSearch.setText(entry.query());
         }
-        buttonPrev.setEnabled(treeInputHistory.hasPrevEntry());
-        buttonNext.setEnabled(treeInputHistory.hasNextEntry());
+        renderPrevNextButtons();
     }
 
     public void setHttpRequestResponse(HttpRequestResponse requestResponse) {
         BurpApi.getInstance().logging().logToOutput("TreeViewUI setHttpRequestResponse");
         treeTableController.buildTree(requestResponse.request().body());
-        if (treeInputHistory.isEmpty()) {
-            // Add the initial history entry
-            treeInputHistory.addEntry(new TreeHistoryEntry(treeTableController.getJsonRootNode().deepCopy(), null));
-        }
+        treeInputHistory.clear();
+        initTreeInputHistory();
     }
 
     public void setByteArray(ByteArray byteArray) {
         treeTableController.buildTree(byteArray);
-        if (treeInputHistory.isEmpty()) {
-            // Add the initial history entry
-            treeInputHistory.addEntry(new TreeHistoryEntry(treeTableController.getJsonRootNode().deepCopy(), null));
-        }
+        treeInputHistory.clear();
+        initTreeInputHistory();
+    }
+
+    private void initTreeInputHistory() {
+        // Add the initial history entry
+        treeInputHistory.addEntry(new TreeHistoryEntry(treeTableController.getRootTreeNode().getJsonNode().deepCopy(), null));
+        renderPrevNextButtons();
+    }
+
+    private void renderPrevNextButtons() {
+        buttonPrev.setEnabled(treeInputHistory.hasPrevEntry());
+        buttonNext.setEnabled(treeInputHistory.hasNextEntry());
     }
 
     private void togglePreview(ActionEvent e) {

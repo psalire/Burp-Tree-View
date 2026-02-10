@@ -30,14 +30,13 @@ public class TreeTableController {
     @Getter
     private final JTable table;
     private final TreeTableModel model;
-    private final DefaultMutableTreeNode rootTreeNode;
-    private final JTree tree;
     @Getter
-    private JsonNode jsonRootNode;
+    private final MutableTreeNodeWithKey rootTreeNode;
+    private final JTree tree;
     private final ObjectMapper mapper = new ObjectMapper();
 
     public TreeTableController() {
-        rootTreeNode = new DefaultMutableTreeNode("Root");
+        rootTreeNode = new MutableTreeNodeWithKey();
         tree = new JTree(rootTreeNode);
         model = new TreeTableModel(tree);
         table = new JTable(model);
@@ -139,18 +138,14 @@ public class TreeTableController {
     }
 
     public void buildTree(String str) {
-        rootTreeNode.removeAllChildren();
-
-        jsonRootNode = mapper.readTree(str);
-        buildTreeDfs(jsonRootNode, rootTreeNode);
-
+        setNewRootTreeNode(mapper.readTree(str));
+        buildTreeDfs(rootTreeNode);
         notifyTreeModel();
     }
 
     public void buildTree(JsonNode newJsonRootNode) {
-        rootTreeNode.removeAllChildren();
-        buildTreeDfs(newJsonRootNode, rootTreeNode);
-        jsonRootNode = newJsonRootNode;
+        setNewRootTreeNode(newJsonRootNode);
+        buildTreeDfs(rootTreeNode);
         notifyTreeModel();
     }
 
@@ -159,12 +154,14 @@ public class TreeTableController {
     }
 
     public void buildTree(ByteArray bytes) {
-        rootTreeNode.removeAllChildren();
-
-        jsonRootNode = mapper.readTree(bytes.getBytes());
-        buildTreeDfs(jsonRootNode, rootTreeNode);
-
+        setNewRootTreeNode(mapper.readTree(bytes.getBytes()));
+        buildTreeDfs(rootTreeNode);
         notifyTreeModel();
+    }
+
+    private void setNewRootTreeNode(JsonNode jsonNode) {
+        rootTreeNode.removeAllChildren();
+        rootTreeNode.setUserObject(jsonNode);
     }
 
     private void notifyTreeModel() {
@@ -172,7 +169,8 @@ public class TreeTableController {
         ((DefaultTreeModel) tree.getModel()).nodeStructureChanged(rootTreeNode);
     }
 
-    private void buildTreeDfs(JsonNode parentJsonNode, DefaultMutableTreeNode parentTreeNode) {
+    private void buildTreeDfs(MutableTreeNodeWithKey parentTreeNode) {
+        JsonNode parentJsonNode = parentTreeNode.getJsonNode();
         if (parentJsonNode.isObject()) {
             parentJsonNode.forEachEntry((key, childJsonNode) -> {
                 if (childJsonNode.isValueNode()) {
@@ -182,7 +180,7 @@ public class TreeTableController {
                 else {
                     MutableTreeNodeWithKey childTreeNode = new MutableTreeNodeWithKey(childJsonNode, key);
                     parentTreeNode.add(childTreeNode);
-                    buildTreeDfs(childJsonNode, childTreeNode);
+                    buildTreeDfs(childTreeNode);
                 }
             });
         }
@@ -193,9 +191,9 @@ public class TreeTableController {
                     parentTreeNode.add(new MutableTreeNodeWithKey(childJsonNode, null));
                 }
                 else {
-                    DefaultMutableTreeNode childTreeNode = new MutableTreeNodeWithKey(childJsonNode, String.valueOf(i));
+                    MutableTreeNodeWithKey childTreeNode = new MutableTreeNodeWithKey(childJsonNode, String.valueOf(i));
                     parentTreeNode.add(childTreeNode);
-                    buildTreeDfs(childJsonNode, childTreeNode);
+                    buildTreeDfs(childTreeNode);
                 }
             }
         }

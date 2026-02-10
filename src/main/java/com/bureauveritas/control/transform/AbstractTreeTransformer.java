@@ -1,19 +1,18 @@
 package com.bureauveritas.control.transform;
 
 import com.bureauveritas.BurpApi;
+import com.bureauveritas.model.MutableTreeNodeWithKey;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.StringNode;
-
-import java.util.regex.Pattern;
 
 abstract public class AbstractTreeTransformer implements iTreeTransformer {
     protected final ObjectMapper jsonMapper = new ObjectMapper();
 
     @Override
-    public JsonNode transformAsJsonNode(JsonNode jsonNode, String query) {
+    public JsonNode transformAsJsonNode(MutableTreeNodeWithKey treeNode, String query) {
         try {
-            return jsonMapper.readTree(transformAsString(jsonNode, query));
+            return jsonMapper.readTree(transformAsString(treeNode, query));
         }
         catch (Exception e) {
             BurpApi.getInstance().logging().logToError(e);
@@ -21,5 +20,5 @@ abstract public class AbstractTreeTransformer implements iTreeTransformer {
         }
     }
 
-    public abstract String transformAsString(JsonNode jsonNode, String query);
+    public abstract String transformAsString(MutableTreeNodeWithKey treeNode, String query);
 }

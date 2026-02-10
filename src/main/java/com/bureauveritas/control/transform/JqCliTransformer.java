@@ -1,7 +1,7 @@
 package com.bureauveritas.control.transform;
 
 import com.bureauveritas.BurpApi;
-import tools.jackson.databind.JsonNode;
+import com.bureauveritas.model.MutableTreeNodeWithKey;
 
 import java.io.*;
 import java.nio.file.Files;
@@ -11,8 +11,10 @@ public class JqCliTransformer extends AbstractTreeTransformer {
     private static String jqCommand = "jq";
 
     @Override
-    public String transformAsString(JsonNode jsonNode, String query) {
-        String jsonString = jsonMapper.writeValueAsString(jsonNode);
+    public String transformAsString(MutableTreeNodeWithKey treeNode, String query) {
+        BurpApi.getInstance().logging().logToOutput("jq transform");
+        String jsonString = jsonMapper.writeValueAsString(treeNode.getJsonNode());
+        BurpApi.getInstance().logging().logToOutput("jsonString: " + jsonString);
 
         File tempFile = null;
         try {
@@ -32,7 +34,7 @@ public class JqCliTransformer extends AbstractTreeTransformer {
                 stdinWriter.write(jsonString);
             }
 
-            if (!process.waitFor(5, TimeUnit.SECONDS)) {
+            if (!process.waitFor(4, TimeUnit.SECONDS)) {
                 process.destroyForcibly();
                 throw new Exception("jq timed out");
             }

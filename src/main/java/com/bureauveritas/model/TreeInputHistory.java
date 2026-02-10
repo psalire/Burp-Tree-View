@@ -7,29 +7,26 @@ import java.util.LinkedList;
 public class TreeInputHistory extends LinkedList<TreeHistoryEntry> {
     private int index = -1;
 
+    @Override
+    public void clear() {
+        super.clear();
+        index = -1;
+    }
+
     public void addEntry(TreeHistoryEntry entry) {
         if (index + 1 < size()) {
-            BurpApi.getInstance().logging().logToOutput("setting: " + entry);
-            set(index, entry);
+            // Clear everything after the index
+            subList(index+1, size()).clear();
         }
-        else {
-            BurpApi.getInstance().logging().logToOutput("adding: " + entry);
-            add(entry);
-        }
+        add(entry);
         index++;
-        BurpApi.getInstance().logging().logToOutput(this);
     }
 
     public TreeHistoryEntry getPrevEntry() {
         if (index <= 0 || isEmpty()) {
             return null;
         }
-        BurpApi.getInstance().logging().logToOutput("gettINg prev: %d".formatted(index -1));
-        TreeHistoryEntry treeHistoryEntry = get(--index);
-        BurpApi.getInstance().logging().logToOutput(this);
-        BurpApi.getInstance().logging().logToOutput("prev: " + treeHistoryEntry);
-        BurpApi.getInstance().logging().logToOutput("\n");
-        return treeHistoryEntry;
+        return get(--index);
     }
 
     public boolean hasPrevEntry() {
@@ -38,15 +35,9 @@ public class TreeInputHistory extends LinkedList<TreeHistoryEntry> {
 
     public TreeHistoryEntry getNextEntry() {
         if (index + 1 > size()) {
-            BurpApi.getInstance().logging().logToOutput("nextIndex > size()");
             return null;
         }
-        BurpApi.getInstance().logging().logToOutput("gettINg next: %d".formatted(index+1));
-        TreeHistoryEntry treeHistoryEntry = get(++index);
-        BurpApi.getInstance().logging().logToOutput(this);
-        BurpApi.getInstance().logging().logToOutput("next: " + treeHistoryEntry);
-        BurpApi.getInstance().logging().logToOutput("\n");
-        return treeHistoryEntry;
+        return get(++index);
     }
 
     public boolean hasNextEntry() {
