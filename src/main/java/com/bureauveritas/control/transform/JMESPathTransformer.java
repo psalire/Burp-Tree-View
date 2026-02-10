@@ -10,6 +10,7 @@ import io.burt.jmespath.JmesPath;
 import io.burt.jmespath.gson.GsonRuntime;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.StringNode;
 
 public class JMESPathTransformer extends AbstractTreeTransformer {
     private final JmesPath<JsonElement> jmesPath = new GsonRuntime();
@@ -18,7 +19,13 @@ public class JMESPathTransformer extends AbstractTreeTransformer {
 
     @Override
     public JsonNode transformAsJsonNode(MutableTreeNodeWithKey treeNode, String query) {
-        return mapper.readTree(transformAsString(treeNode, query));
+        try {
+            return mapper.readTree(transformAsString(treeNode, query));
+        }
+        catch (Exception e) {
+            BurpApi.getInstance().logging().logToError(e);
+            return new StringNode(e.toString());
+        }
     }
 
     @Override
