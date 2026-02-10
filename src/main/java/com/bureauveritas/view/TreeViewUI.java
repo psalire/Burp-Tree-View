@@ -111,8 +111,11 @@ public class TreeViewUI {
                     BurpApi.getInstance().logging().logToOutput("building tree...");
                     treeTableController.buildTree(transformed);
                     BurpApi.getInstance().logging().logToOutput("adding to history...");
-                    treeInputHistory.addEntry(
-                        new TreeHistoryEntry(treeTableController.getRootTreeNode().getJsonNode().deepCopy(), query));
+                    treeInputHistory.addEntry(new TreeHistoryEntry(
+                        treeTableController.getRootTreeNode().getJsonNode().deepCopy(),
+                        query,
+                        (SearchMethod) comboBoxSearchType.getSelectedItem()
+                    ));
                     // The preview view listens to table changes for the tree,
                     // but need to manually set the preview to account for non-tree outputs
                     BurpApi.getInstance().logging().logToOutput("setting contents...");
@@ -124,7 +127,11 @@ public class TreeViewUI {
                     BurpApi.getInstance().logging().logToOutput("Setting contents...");
                     burpEditorPreview.setContents(ByteArray.byteArray(ex.toString()));
                     BurpApi.getInstance().logging().logToOutput("Adding entry...");
-                    treeInputHistory.addEntry(new TreeHistoryEntry(null, query));
+                    treeInputHistory.addEntry(new TreeHistoryEntry(
+                        null,
+                        query,
+                        (SearchMethod) comboBoxSearchType.getSelectedItem())
+                    );
                 }
                 finally {
                     renderPrevNextButtons();
@@ -139,6 +146,7 @@ public class TreeViewUI {
         if (entry != null) {
             treeTableController.buildTree(entry.node());
             textFieldSearch.setText(entry.query());
+            comboBoxSearchType.setSelectedItem(entry.searchMethod());
         }
         renderPrevNextButtons();
     }
@@ -147,18 +155,22 @@ public class TreeViewUI {
         BurpApi.getInstance().logging().logToOutput("TreeViewUI setHttpRequestResponse");
         treeTableController.buildTree(requestResponse.request().body());
         treeInputHistory.clear();
-        initTreeInputHistory();
+        resetTreeInputHistory();
     }
 
     public void setByteArray(ByteArray byteArray) {
         treeTableController.buildTree(byteArray);
         treeInputHistory.clear();
-        initTreeInputHistory();
+        resetTreeInputHistory();
     }
 
-    private void initTreeInputHistory() {
+    private void resetTreeInputHistory() {
         // Add the initial history entry
-        treeInputHistory.addEntry(new TreeHistoryEntry(treeTableController.getRootTreeNode().getJsonNode().deepCopy(), null));
+        treeInputHistory.addEntry(new TreeHistoryEntry(
+            treeTableController.getRootTreeNode().getJsonNode().deepCopy(),
+            null,
+            (SearchMethod) comboBoxSearchType.getSelectedItem())
+        );
         renderPrevNextButtons();
     }
 
