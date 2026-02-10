@@ -19,6 +19,7 @@ dependencies {
     implementation("org.apache.commons:commons-text:1.15.0")
     implementation("io.burt:jmespath-gson:0.6.0")
     implementation("com.google.code.gson:gson:2.13.2")
+    implementation("com.jayway.jsonpath:json-path:2.10.0")
 
     compileOnly("org.projectlombok:lombok:1.18.42")
     annotationProcessor("org.projectlombok:lombok:1.18.42")
