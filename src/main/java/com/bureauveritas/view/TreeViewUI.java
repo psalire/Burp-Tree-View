@@ -101,24 +101,30 @@ public class TreeViewUI {
             TreeViewSandboxUI.getInstance().handleSendTo(burpEditorPreview.getContents()));
         buttonGoTransform.addActionListener(e -> {
             SearchMethod searchMethod = (SearchMethod) comboBoxSearchType.getSelectedItem();
+            BurpApi.getInstance().logging().logToOutput("Search Method selected: " + searchMethod);
             if (searchMethod != null) {
                 String query = textFieldSearch.getText();
+                String transformed = null;
                 try {
-                    String transformed = searchMethod.getTransformer()
+                     transformed = searchMethod.getTransformer()
                         .transformAsString(treeTableController.getRootTreeNode(), query);
+                    // The preview view listens to table changes for the tree,
+                    // but need to manually set the preview to account for non-tree outputs
+                    burpEditorPreview.setContents(ByteArray.byteArray(transformed));
+
                     treeTableController.buildTree(transformed);
+                    BurpApi.getInstance().logging().logToOutput("transformed: " + transformed);
                     treeInputHistory.addEntry(new TreeHistoryEntry(
                         treeTableController.getRootTreeNode().getJsonNode().deepCopy(),
                         query,
                         (SearchMethod) comboBoxSearchType.getSelectedItem()
                     ));
-                    // The preview view listens to table changes for the tree,
-                    // but need to manually set the preview to account for non-tree outputs
-                    burpEditorPreview.setContents(ByteArray.byteArray(transformed));
                 }
                 catch (Exception ex) {
                     BurpApi.getInstance().logging().logToError(ex);
-                    burpEditorPreview.setContents(ByteArray.byteArray(ex.toString()));
+                    if (transformed == null) {
+                        burpEditorPreview.setContents(ByteArray.byteArray(ex.toString()));
+                    }
                     treeInputHistory.addEntry(new TreeHistoryEntry(
                         null,
                         query,
