@@ -15,8 +15,7 @@ public class MutableTreeNodeWithKey extends DefaultMutableTreeNode {
 
     public MutableTreeNodeWithKey() {
         super();
-        jsonNode = new ObjectMapper().createObjectNode();
-        setUserObject(jsonNode);
+        setUserObject(new ObjectMapper().createObjectNode());
         key = "Root";
     }
 
@@ -25,9 +24,7 @@ public class MutableTreeNodeWithKey extends DefaultMutableTreeNode {
         // Copy the entire tree
 
         key = treeNode.getKey();
-        // Deep copy the JsonNode
-        jsonNode = treeNode.getJsonNode().deepCopy();
-        setUserObject(jsonNode);
+        setUserObject(treeNode.getJsonNode());
 
         // Recursively copy all children
         Enumeration<?> children = treeNode.children();
@@ -39,7 +36,7 @@ public class MutableTreeNodeWithKey extends DefaultMutableTreeNode {
 
     public MutableTreeNodeWithKey(Object userObject, String k) {
         super(userObject);
-        jsonNode = (JsonNode) userObject; // expected
+        setUserObject((JsonNode) userObject);
         key = k;
     }
 

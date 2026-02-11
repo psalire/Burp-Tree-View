@@ -18,6 +18,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.Arrays;
+import java.util.EventObject;
 import java.util.stream.Collectors;
 
 /**
@@ -50,29 +51,13 @@ public class TreeTableController {
             .getColumn(1)
             .setCellRenderer(new ValueCellRenderer(model));
 
-        // Disable cell editing
-        table.setDefaultEditor(Object.class, null);
+        DefaultCellEditor editor = new DefaultCellEditor(new JTextField());
+        editor.setClickCountToStart(2);
+        table.getColumnModel().getColumn(0).setCellEditor(editor);
+        table.getColumnModel().getColumn(1).setCellEditor(editor);
 
         // Add mouse listener to handle expand/collapse
         table.addMouseListener(new MouseAdapter() {
-            private int lastRowClicked = -1;
-            private long lastClickTime;
-            private static int DOUBLE_CLICK_MS;
-
-            static {
-                try {
-                    // Multi-click interval from the OS
-                    Integer interval =
-                        (Integer) Toolkit.getDefaultToolkit().getDesktopProperty("awt.multiClickInterval");
-                    DOUBLE_CLICK_MS = interval != null ? interval : 450;
-                }
-                catch (Exception e) {
-                    BurpApi.getInstance().logging().logToError("Error getting double-click interval.");
-                    BurpApi.getInstance().logging().logToError(e);
-                    DOUBLE_CLICK_MS = 450;
-                }
-            }
-
             @Override
             public void mouseClicked(MouseEvent e) {
                 if (!SwingUtilities.isLeftMouseButton(e)) {
@@ -81,19 +66,12 @@ public class TreeTableController {
 
                 int row = table.rowAtPoint(e.getPoint());
                 if (row < 0) {
-                    lastRowClicked = row;
                     return;
                 }
-
-                // Only handle expansion on double-click
-                long now = System.currentTimeMillis();
-                if (now - lastClickTime > DOUBLE_CLICK_MS || lastRowClicked == -1 || row != lastRowClicked) {
-                    lastClickTime = now;
-                    lastRowClicked = row;
+                int col = table.columnAtPoint(e.getPoint());
+                if (col == 1) {
                     return;
                 }
-                lastClickTime = 0;
-                lastRowClicked = -1;
 
                 TreePath path = model.getPathForRow(row);
                 if (path != null) {
@@ -174,6 +152,7 @@ public class TreeTableController {
     }
 
     private void buildTreeDfs(MutableTreeNodeWithKey parentTreeNode) {
+        // Note: MutableTreeNodeWithKey maintains the tree (the associated JsonNodes are orphans, only for data)
         JsonNode parentJsonNode = parentTreeNode.getJsonNode();
         if (parentJsonNode.isObject()) {
             parentJsonNode.forEachEntry((key, childJsonNode) -> {

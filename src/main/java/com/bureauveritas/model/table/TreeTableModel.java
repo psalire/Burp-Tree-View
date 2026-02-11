@@ -1,8 +1,10 @@
 package com.bureauveritas.model.table;
 
+import com.bureauveritas.BurpApi;
 import com.bureauveritas.model.MutableTreeNodeWithKey;
 import lombok.Getter;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.JsonNodeType;
 
 import javax.swing.*;
 import javax.swing.event.TreeExpansionEvent;
@@ -81,6 +83,23 @@ public class TreeTableModel extends AbstractTableModel {
             return visiblePaths.get(row);
         }
         return null;
+    }
+
+    @Override
+    public boolean isCellEditable(int rowIndex, int columnIndex) {
+        TreePath path = getPathForRow(rowIndex);
+        if (path == null) {
+            return false;
+        }
+        if (columnIndex == 1) {
+            return true;
+        }
+        MutableTreeNodeWithKey node = (MutableTreeNodeWithKey) path.getLastPathComponent(); // selected node
+        MutableTreeNodeWithKey parentNode = (MutableTreeNodeWithKey) node.getParent();
+        if (parentNode == null) {
+            return true;
+        }
+        return !parentNode.getJsonNode().getNodeType().equals(JsonNodeType.ARRAY);
     }
 
     @Override
