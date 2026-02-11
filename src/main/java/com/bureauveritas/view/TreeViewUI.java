@@ -7,6 +7,7 @@ import burp.api.montoya.ui.editor.WebSocketMessageEditor;
 import com.bureauveritas.BurpApi;
 import com.bureauveritas.control.SearchMethod;
 import com.bureauveritas.control.TreeTableController;
+import com.bureauveritas.model.MutableTreeNodeWithKey;
 import com.bureauveritas.model.TreeHistoryEntry;
 import com.bureauveritas.model.TreeInputHistory;
 import com.bureauveritas.view.component.JButtonZeroMargin;
@@ -107,7 +108,7 @@ public class TreeViewUI {
                 String transformed = null;
                 try {
                      transformed = searchMethod.getTransformer()
-                        .transformAsString(treeTableController.getRootTreeNode(), query);
+                        .transformAsString(new MutableTreeNodeWithKey(treeTableController.getRootTreeNode()), query);
                     // The preview view listens to table changes for the tree,
                     // but need to manually set the preview to account for non-tree outputs
                     burpEditorPreview.setContents(ByteArray.byteArray(transformed));
@@ -115,7 +116,7 @@ public class TreeViewUI {
                     treeTableController.buildTree(transformed);
                     BurpApi.getInstance().logging().logToOutput("transformed: " + transformed);
                     treeInputHistory.addEntry(new TreeHistoryEntry(
-                        treeTableController.getRootTreeNode().getJsonNode().deepCopy(),
+                        new MutableTreeNodeWithKey(treeTableController.getRootTreeNode()),
                         query,
                         (SearchMethod) comboBoxSearchType.getSelectedItem()
                     ));
@@ -142,7 +143,7 @@ public class TreeViewUI {
 
     public void handleTreeHistoryEntry(TreeHistoryEntry entry) {
         if (entry != null) {
-            treeTableController.buildTree(entry.node());
+            treeTableController.buildTree(entry.treeNode().getJsonNode());
             textFieldSearch.setText(entry.query());
             comboBoxSearchType.setSelectedItem(entry.searchMethod());
         }
@@ -163,7 +164,7 @@ public class TreeViewUI {
         treeInputHistory.clear();
         // Add the initial history entry
         treeInputHistory.addEntry(new TreeHistoryEntry(
-            treeTableController.getRootTreeNode().getJsonNode().deepCopy(),
+            new MutableTreeNodeWithKey(treeTableController.getRootTreeNode()),
             null,
             (SearchMethod) comboBoxSearchType.getSelectedItem())
         );

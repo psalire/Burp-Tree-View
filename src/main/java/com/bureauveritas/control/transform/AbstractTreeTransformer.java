@@ -35,8 +35,6 @@ abstract public class AbstractTreeTransformer implements iTreeTransformer {
         }
     }
 
-    public abstract String transformAsString(MutableTreeNodeWithKey treeNode, String query);
-
     @Override
     public String toString() {
         return "%s%s".formatted(
