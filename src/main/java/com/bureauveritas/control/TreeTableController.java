@@ -171,7 +171,7 @@ public class TreeTableController {
             for (int i=0; i<parentJsonNode.size(); i++) {
                 JsonNode childJsonNode = parentJsonNode.get(i);
                 if (childJsonNode.isValueNode()) {
-                    parentTreeNode.add(new MutableTreeNodeWithKey(childJsonNode, null));
+                    parentTreeNode.add(new MutableTreeNodeWithKey(childJsonNode, String.valueOf(i)));
                 }
                 else {
                     MutableTreeNodeWithKey childTreeNode = new MutableTreeNodeWithKey(childJsonNode, String.valueOf(i));

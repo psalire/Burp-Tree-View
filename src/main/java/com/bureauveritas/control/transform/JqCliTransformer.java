@@ -34,9 +34,9 @@ public class JqCliTransformer extends AbstractTreeTransformer {
                 stdinWriter.write(jsonString);
             }
 
-            if (!process.waitFor(4, TimeUnit.SECONDS)) {
+            if (!process.waitFor(5, TimeUnit.SECONDS)) {
                 process.destroyForcibly();
-                throw new Exception("jq timed out");
+                throw new Exception("jq timed out (5 seconds)");
             }
 
             String output = new String(process.getInputStream().readAllBytes());

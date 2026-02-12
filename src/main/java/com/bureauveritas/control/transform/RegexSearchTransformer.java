@@ -55,6 +55,11 @@ public class RegexSearchTransformer extends AbstractTreeTransformer {
                         transformAsJsonNodeBfs(child, regex, resultChild);
                     }
                     else if (child.isLeaf()) {
+                        if (child.getJsonNode() instanceof ArrayNode ||
+                            child.getJsonNode() instanceof ObjectNode) {
+                            // if ArrayNode/ObjectNNode is a leaf, then it's empty and nothing to do
+                            continue;
+                        }
                         // add if the value matches
                         if (regex.matcher(child.getJsonNode().asString()).find()) {
                             addJsonNodeChild(
