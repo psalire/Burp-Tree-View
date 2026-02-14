@@ -35,7 +35,11 @@ public class TreeViewRequestProvider implements ExtensionProvidedHttpRequestEdit
         // TODO: check if request body is parsable
         BurpApi.getInstance().logging().logToOutput("TreeViewRequestProvider isEnabledFor");
         if (requestResponse == null ||
-            (requestResponse.request().body().length() == 0 && requestResponse.response().body().length() == 0)
+            (requestResponse.request().body().length() == 0 && requestResponse.response().body().length() == 0) ||
+            (requestResponse.request().hasHeader("Accept") &&
+                requestResponse.request().headerValue("Accept").contains("text/event-stream")) ||
+            (requestResponse.response().hasHeader("Content-Type") &&
+                requestResponse.response().headerValue("Content-Type").contains("text/event-stream"))
         ) {
             return false;
         }

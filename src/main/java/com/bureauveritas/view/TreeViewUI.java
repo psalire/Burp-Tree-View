@@ -107,7 +107,7 @@ public class TreeViewUI {
                 String query = textFieldSearch.getText();
                 String transformed = null;
                 try {
-                     transformed = searchMethod.getTransformer()
+                    transformed = searchMethod.getTransformer()
                         .transformAsString(new MutableTreeNodeWithKey(treeTableController.getRootTreeNode()), query);
                     // The preview view listens to table changes for the tree,
                     // but need to manually set the preview to account for non-tree outputs
@@ -120,8 +120,7 @@ public class TreeViewUI {
                         query,
                         (SearchMethod) comboBoxSearchType.getSelectedItem()
                     ));
-                }
-                catch (Exception ex) {
+                } catch (Exception ex) {
                     BurpApi.getInstance().logging().logToError(ex);
                     if (transformed == null) {
                         burpEditorPreview.setContents(ByteArray.byteArray(ex.toString()));
@@ -131,8 +130,7 @@ public class TreeViewUI {
                         query,
                         (SearchMethod) comboBoxSearchType.getSelectedItem())
                     );
-                }
-                finally {
+                } finally {
                     renderPrevNextButtons();
                 }
             }
@@ -222,7 +220,7 @@ public class TreeViewUI {
         panel1.add(panel3, new GridConstraints(1, 0, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_BOTH, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, null, null, null, 0, false));
         panel3.add(textFieldSearch, new GridConstraints(0, 2, 1, 1, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_WANT_GROW, GridConstraints.SIZEPOLICY_FIXED, null, new Dimension(150, -1), null, 0, false));
         buttonExpandAll = new JButton();
-        buttonExpandAll.setText("Expand All");
+        buttonExpandAll.setText("Expand All (Slow)");
         panel3.add(buttonExpandAll, new GridConstraints(0, 0, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
         buttonCollapseAll = new JButton();
         buttonCollapseAll.setText("Collapse All");
