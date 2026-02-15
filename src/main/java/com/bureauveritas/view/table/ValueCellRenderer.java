@@ -1,8 +1,8 @@
 package com.bureauveritas.view.table;
 
+import com.bureauveritas.BurpApi;
 import com.bureauveritas.model.table.TreeTableModel;
 import com.bureauveritas.view.FontColorUtils;
-import org.apache.commons.text.StringEscapeUtils;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.JsonNodeType;
 
@@ -40,7 +40,7 @@ public class ValueCellRenderer extends DefaultTableCellRenderer {
         if (value instanceof JsonNode jsonNode) {
             if (jsonNode.isValueNode()) {
                 JsonNodeType nodeType = jsonNode.getNodeType();
-                ret = StringEscapeUtils.escapeHtml4(jsonNode.asString());
+                ret = BurpApi.getInstance().utilities().htmlUtils().encode(jsonNode.asString());
                 if (nodeType == JsonNodeType.STRING) {
                     ret = withSpanLighterColor("\"") + ret + withSpanLighterColor("\"");
                 }
